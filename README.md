@@ -47,7 +47,11 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 - [x] Physical nest generator with loaded-chunk, world-border, terrain, spacing and per-world-limit checks.
 - [x] SQLite save after placement with original-block rollback on failure.
 - [x] Blueprint and natural-surface policy tests.
-- [ ] Unique egg creation, storage, pickup and anti-duplication.
+- [x] Unique egg UUID/state model and SQLite egg table with one-egg-per-nest constraint.
+- [x] Transactional egg creation linked to its nest and compare-and-set lifecycle transitions.
+- [x] Repository tests for duplicate creation/pickup, placement transitions, monotonic incubation progress and one-time hatch claim.
+- [ ] Physical egg item/block interaction, inventory-safe pickup/drop and event-level anti-duplication.
+- [ ] Real-time incubation, temperature rules and hatchling creation.
 - [ ] Connect real nest-distance lookup to the natural spawn scanner.
 - [ ] Final Fire Dragon entity/model and vanilla-client validation.
 - [ ] Fire Dragon AI, abilities, taming, loot, crafting, riding and inspection.
@@ -56,14 +60,19 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 The Ender Dragon remains a temporary test placeholder. Natural spawning and automatic nest generation remain disabled. Physical nests can currently be generated manually by an admin after enabling `species.fire.nests.enabled`.
 
 ## Fire Dragon nest persistence and physical generation
-- SQLite schema version 2 stores nest UUID, world UUID, center coordinates, protection radius, optional egg UUID and creation time.
+- SQLite schema version 3 stores nest UUID, world UUID, center coordinates, protection radius, optional egg UUID and creation time, plus a unique Fire Dragon egg row per nest with lifecycle state and incubation progress.
 - The repository supports transactional create-if-spaced, lookup, list, nearest-distance, per-world count and deletion.
 - The generator builds a 13-block scorched-stone footprint inside a 5x5 area using blackstone, basalt and a magma-block center.
 - It checks that every target chunk is already loaded, the world border contains the placement, the terrain is sufficiently level, and every replaced surface block belongs to a conservative natural-terrain allowlist. Player-built blocks, tile entities, liquids and hazards are rejected.
 - Original block states are retained in memory. If placement or SQLite persistence fails, the generator restores the original blocks.
 - Admin test command: `/arkmc nest fire`. Enable `species.fire.nests.enabled: true` before use. The command is intentionally not an automatic world-generation feature.
 - This does not integrate third-party claim plugins. The conservative natural-block check is a basic no-overwrite safeguard, not a claim-protection guarantee. Nest protection radius is metadata only until protection events are implemented.
-- Egg creation and real scanner-to-nest-distance integration are still pending.
+- Egg identity and lifecycle persistence are implemented, but there is not yet a physical egg item/block, inventory event handling, real-time incubation or hatchling entity. The scanner still does not use the repository's nearest-nest query.
+
+## Current Phase 1 checkpoint count
+- 12 checkpoints are defined for each species phase.
+- Checkpoint 1 (design lock) is complete.
+- 11 checkpoints remain open; several have partial foundations, but are not counted complete until their full acceptance criteria and gameplay validation pass.
 
 ## Build and test
 With Gradle 9.2.1 and Java 25:
