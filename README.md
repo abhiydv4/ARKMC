@@ -70,11 +70,16 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 - [x] Enforce saved nest protection radius for block breaking/placing, explosions and piston movement; admin bypass and fail-closed database errors.
 - [x] Add and unit-test the Fire Dragon nest-defense response policy: ignore beyond 24 blocks, warn within 24, defend within 12, and treat intruders within 5 blocks as an immediate egg threat.
 - [x] Add pure Fire Dragon threat assessment decisions for same-world, wild/conscious, owner/trusted, line-of-sight, health-retreat and egg-critical checks; this remains decision logic only.
-- [x] Add a scheduled Fire Dragon runtime controller that finds tagged prototype entities in already-loaded worlds and synchronizes their position, health and max-health to SQLite every 5 seconds; it does not enable vanilla Ender Dragon AI or perform combat.\n- [x] Connect the policy to a scheduled player-proximity monitor: it detects wild Fire Dragon prototypes near saved nests and sends escalating, cooldown-limited territory warnings to nearby players.
+- [x] Add a scheduled Fire Dragon runtime controller that finds tagged prototype entities in already-loaded worlds and synchronizes their position, health and max-health to SQLite every 5 seconds; it does not enable vanilla Ender Dragon AI or perform combat.
+- [x] Connect the policy to a scheduled player-proximity monitor: it detects wild Fire Dragon prototypes near saved nests and sends escalating, cooldown-limited territory warnings to nearby players.
 - [ ] Connect defense responses to actual dragon movement, targeting and combat. The current Ender Dragon placeholder intentionally has AI disabled, so the monitor does not make it attack.
 - [ ] Final Fire Dragon entity/model and vanilla-client validation.
 - [ ] Connect defense responses to a real Fire Dragon AI/entity adapter with safe owner/trusted-player exclusions.
-- [ ] Fire Dragon abilities, taming, loot, crafting, riding and inspection.
+- [x] Fire immunity for tagged Fire Dragon prototypes against fire, fire tick, lava and hot-floor damage.
+- [x] Exactly-once death claim before loot generation; duplicate death processing suppresses extra drops.
+- [x] Wild Fire Dragon loot policy: 4–8 Fire Scales, 1–3 Fire Claws, 0–2 Burning Fangs and configurable 8% base Fire Heart chance.
+- [x] Tamed dragons drop nothing by default; loot and tamed-drop behavior are configurable.
+- [ ] Fire Dragon abilities, taming, crafting, riding and inspection.
 - [ ] Full phase-end audit and Paper 26.2 gameplay validation.
 
 The Ender Dragon remains a temporary test placeholder with AI disabled. A scheduled monitor now warns players near a wild prototype's saved nest, with a 10-second per-player/per-nest cooldown. This is warning behavior only, not dragon movement or combat. A separate tested, Bukkit-independent threat-assessment policy now defines safe candidate filtering, warning-only decisions, nest defense, low-health retreat, and egg-critical priority. It still does not execute movement or damage. Natural spawning and automatic nest generation remain disabled. Physical nests can currently be generated manually by an admin after enabling `species.fire.nests.enabled`.
@@ -107,3 +112,8 @@ Paper API is compileOnly for plugin runtime and separately testImplementation fo
 - Resource-pack asset registry: docs/resource-pack/ASSET_REGISTRY.md
 
 A passing automated build proves compilation and automated tests only. Each phase also requires live Paper-server validation and regression testing.
+
+
+## Fire Dragon damage and death handling
+
+Tagged Fire Dragon prototype entities ignore fire, fire-tick, lava and hot-floor damage. On death, the listener clears vanilla drops and experience, reads the saved identity, then atomically claims the death in SQLite before rolling loot. This prevents duplicate loot if a death callback is repeated. Wild dragons can drop 4–8 Fire Scales, 1–3 Fire Claws, 0–2 Burning Fangs and a Fire Heart at the configured chance (default 8%). Tamed dragons drop nothing by default. If the database cannot safely claim death, all drops are suppressed and an error is logged. Loot currently uses vanilla item materials with custom display names; custom item models and live Paper gameplay tests remain pending.
