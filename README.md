@@ -76,7 +76,7 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 - [ ] Fire Dragon abilities, taming, loot, crafting, riding and inspection.
 - [ ] Full phase-end audit and Paper 26.2 gameplay validation.
 
-The Ender Dragon remains a temporary test placeholder with AI disabled. A scheduled monitor now warns players near a wild prototype's saved nest, with a 10-second per-player/per-nest cooldown. This is warning behavior only, not dragon movement or combat. Natural spawning and automatic nest generation remain disabled. Physical nests can currently be generated manually by an admin after enabling `species.fire.nests.enabled`.
+The Ender Dragon remains a temporary test placeholder with AI disabled. A scheduled monitor now warns players near a wild prototype's saved nest, with a 10-second per-player/per-nest cooldown. This is warning behavior only, not dragon movement or combat. A separate tested, Bukkit-independent threat-assessment policy now defines safe candidate filtering, warning-only decisions, nest defense, low-health retreat, and egg-critical priority. It still does not execute movement or damage. Natural spawning and automatic nest generation remain disabled. Physical nests can currently be generated manually by an admin after enabling `species.fire.nests.enabled`.
 
 ## Fire Dragon nest persistence and physical generation
 - SQLite schema version 4 stores nest UUID, world UUID, center coordinates, protection radius, optional egg UUID and creation time, plus a unique Fire Dragon egg row per nest with lifecycle state and incubation progress.
