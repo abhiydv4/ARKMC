@@ -43,6 +43,10 @@ species:
       min-nest-distance: 256.0
       day-chance: 0.03428571428571429
       night-chance: 0.08
+    loot:
+      enabled: true
+      tamed-drops: false
+      fire-heart-chance: 0.08
     eggs:
       incubation:
         enabled: true
