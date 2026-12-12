@@ -54,6 +54,31 @@ public final class DragonRepository {
         }
     }
 
+
+    public DragonIdentity findById(UUID dragonId) throws SQLException {
+        String sql = "SELECT * FROM dragons WHERE dragon_id=?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, dragonId.toString());
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) return null;
+                String owner = result.getString("owner_uuid");
+                return new DragonIdentity(
+                        UUID.fromString(result.getString("dragon_id")),
+                        DragonSpecies.fromId(result.getString("species")),
+                        UUID.fromString(result.getString("world_uuid")),
+                        result.getDouble("x"), result.getDouble("y"), result.getDouble("z"),
+                        owner == null ? null : UUID.fromString(owner),
+                        result.getString("custom_name"),
+                        result.getInt("level"),
+                        result.getDouble("health"),
+                        result.getDouble("max_health"),
+                        DragonTameState.valueOf(result.getString("tame_state")),
+                        DragonBehavior.valueOf(result.getString("behaviour"))
+                );
+            }
+        }
+    }
+
     public List<DragonIdentity> findActive() throws SQLException {
         List<DragonIdentity> dragons = new ArrayList<>();
         String sql = "SELECT * FROM dragons WHERE tame_state <> 'DEAD'";
