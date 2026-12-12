@@ -3,9 +3,10 @@ general:
   debug: false
 dragons:
   natural-spawning:
-    enabled: true
+    # Master switch. Keep false until the Fire Dragon entity and nest systems are complete.
+    enabled: false
     max-active-per-world: 12
-    spawn-attempt-interval-seconds: 60
+    spawn-attempt-interval-seconds: 90
   inspection:
     normal-range-blocks: 30.0
     spyglass-range-blocks: 256.0
@@ -26,8 +27,9 @@ species:
       stamina: 100.0
       torpor: 100.0
     spawning:
-      # Kept disabled until the real Fire Dragon entity and nest lifecycle are ready.
+      # Both switches remain off until the final entity and nest lifecycle are ready.
       enabled: false
+      nest-system-ready: false
       allowed-biomes:
         - BASALT_DELTAS
         - NETHER_WASTES
