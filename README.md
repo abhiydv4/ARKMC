@@ -14,6 +14,12 @@ ARKMC is a Paper server plugin project for a dragon-focused survival experience.
 
 Fire, Ice, Shadow, Poison, Lightning, Earth, Light and Ancient.
 
+## Eight-phase development roadmap
+
+Each dragon will be designed and implemented in its own phase, covering appearance, AI, stats, abilities, egg, nest, spawn limits, taming, drops, equipment, persistence and tests.
+
+See [docs/DRAGON_PHASES.md](docs/DRAGON_PHASES.md) for the phase order and completion checklist.
+
 ## Gameplay roadmap
 
 - Biome-aware wild dragon spawning and world nests
