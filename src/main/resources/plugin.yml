@@ -8,7 +8,6 @@ commands:
   arkmc:
     description: ARKMC administration and information command.
     usage: /arkmc [info|reload]
-    permission: arkmc.admin
 permissions:
   arkmc.admin:
     description: Allows administration of ARKMC.
