@@ -1,27 +1,37 @@
 plugins {
     id 'java'
 }
+
 group = 'com.abhiydv.arkmc'
 version = '0.1.0-SNAPSHOT'
+
 repositories {
     mavenCentral()
     maven { name = 'papermc'; url = 'https://repo.papermc.io/repository/maven-public/' }
 }
+
 dependencies {
-    compileOnly 'io.papermc.paper:paper-api:26.2-R0.1-SNAPSHOT'
+    // Paper 26.2 uses the new build/channel version scheme.
+    compileOnly 'io.papermc.paper:paper-api:26.2.build.129-stable'
     implementation 'org.xerial:sqlite-jdbc:3.50.3.0'
 }
-java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 25
 }
+
 tasks.jar {
     archiveBaseName = 'ARKMC'
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
     exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
 }
+
 tasks.processResources {
     filteringCharset = 'UTF-8'
     filesMatching('plugin.yml') { expand(version: project.version) }
