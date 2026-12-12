@@ -80,7 +80,7 @@ A dragon phase is complete only when:
 - Automated tests and GitHub Actions build pass.
 - No regression is found in previously completed dragon phases.
 
-A successful CI build proves code compilation and automated checks passed. It does not replace a real Paper-server gameplay test.
+A successful CI build proves code compilation and automated checks passed. It does not replace a real Paper-server gameplay test. The mandatory cross-phase regression procedure is documented in [`PHASE_END_AUDIT.md`](PHASE_END_AUDIT.md) and must be completed at the end of every species phase.
 
 ## Visual-model constraint
 
@@ -88,4 +88,4 @@ The plugin can use vanilla entities as server-side foundations, but a resource p
 
 ## Current status
 
-The repository has an initial Gradle/Java plugin skeleton, plugin metadata, default config, SQLite initialization, the arkmc command and a GitHub Actions workflow. The eight species are **planned**, not implemented yet. The next engineering task is the shared foundation and then Phase 1: Fire Dragon.
+The repository now includes the initial shared engine foundation: stable IDs for all eight species, common behaviour/taming-state enums, validated dragon identity and stat models, a configuration-backed species registry, SQLite persistence for dragon identity, and an atomic exactly-once death/loot claim. The plugin loads the registry on startup; `/arkmc info` reports the registered species count, while `/arkmc reload` rebuilds the registry. Automated tests cover species IDs, identity validation, persistence and exactly-once death claims. These are foundation capabilities, not complete dragon gameplay. Phase 1: Fire Dragon implementation is the next species task. At the end of every phase, the full audit in `PHASE_END_AUDIT.md` will recheck all previously completed phases and shared systems.
