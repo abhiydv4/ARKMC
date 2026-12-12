@@ -91,6 +91,17 @@ public final class FireDragonEggRepository {
         }
     }
 
+    /** Lists eggs whose authoritative state says they occupy a world block. */
+    public java.util.List<FireDragonEgg> findPlacedEggs() throws SQLException {
+        java.util.List<FireDragonEgg> eggs = new java.util.ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT * FROM fire_dragon_eggs WHERE state IN ('PLACED','INCUBATING') ORDER BY egg_id");
+             ResultSet result = statement.executeQuery()) {
+            while (result.next()) eggs.add(readEgg(result));
+        }
+        return eggs;
+    }
+
     public Optional<FireDragonEgg> find(UUID eggId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT * FROM fire_dragon_eggs WHERE egg_id=?")) {
