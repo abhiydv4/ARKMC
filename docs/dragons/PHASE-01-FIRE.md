@@ -2,6 +2,10 @@
 
 Status: **In progress.** Stat scaling, deterministic spawn policy, scheduled scanner, SQLite nest persistence and a conservative manual physical nest generator are implemented with automated tests. Natural spawning remains disabled pending egg lifecycle, real nest-distance integration and replacement of the vanilla placeholder.
 
+## Phase checkpoint count
+
+There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. The other 11 remain open because their complete acceptance criteria are not yet met; several have working foundations and tests.
+
 ## Implementation progress
 - [x] Level 1-50 stat calculation and configurable baseline stats.
 - [x] Stat tests for levels, bounds and config overrides.
@@ -18,11 +22,22 @@ Status: **In progress.** Stat scaling, deterministic spawn policy, scheduled sca
 - [x] Manual nest generator validates loaded chunks, world border, natural surface blocks, terrain slope, nest spacing and per-world cap.
 - [x] Generator saves the nest record after block placement and restores original block states if placement or persistence fails.
 - [x] Blueprint and natural-surface policy unit tests.
-- [ ] Unique egg creation, storage, pickup and anti-duplication.
+- [x] FireDragonEgg identity and lifecycle state model.
+- [x] SQLite schema v3 with one egg per nest, unique egg UUID, state and incubation progress.
+- [x] Transactional egg creation linked to nest and compare-and-set lifecycle transitions.
+- [x] Repository tests for duplicate creation/pickup, state transitions, progress monotonicity and one-time hatch claim.
+- [ ] Physical egg item/block, inventory event integration and event-level anti-duplication.
+- [ ] Real-time incubation, temperature rules and hatchling creation.
 - [ ] Connect real nest-distance query to spawn scanner.
 - [ ] Replace Ender Dragon placeholder with final Fire Dragon entity/model.
 - [ ] Live Paper 26.2 spawn/nest validation.
 - [ ] AI, combat abilities, incubation/hatching, taming, loot, crafting, riding and inspection.
+
+## Egg identity and persistence implementation
+
+`FireDragonEgg` and `FireDragonEggState` define a stable egg UUID and explicit lifecycle states: `IN_NEST`, `ITEM`, `PLACED`, `INCUBATING`, `HATCHED` and `DESTROYED`. SQLite schema v3 stores one unique egg row per nest. `createForNest` inserts the egg and updates the nest's `egg_id` in one transaction, so a nest cannot create a second egg. Lifecycle transitions use a state-checked update, preventing repeated pickup or hatch claims. Incubation progress is range-checked and monotonic.
+
+This is the persistence foundation only. There is not yet a Bukkit item/block representation, inventory event handling, real-time incubation task, temperature validation or hatchling entity. Those are still required before eggs are playable. Natural spawning remains disabled.
 
 ## Nest generation implementation
 
@@ -40,8 +55,8 @@ Original block states are retained until SQLite confirms the nest record. If pla
 Natural spawning and automatic nest generation remain disabled. Eggs, egg interaction, nest protection and scanner distance integration are not implemented yet.
 
 ## Remaining nest tasks
-1. Create and persist a unique egg entity/item identity.
-2. Add egg pickup, placement, incubation and anti-duplication.
+1. Add a physical egg item/block with PDC identity and inventory-safe pickup/placement event handling.
+2. Add real-time incubation, temperature validation, hatchling creation and restart recovery.
 3. Connect the repository's nearest-distance query to spawn eligibility.
 4. Add live Paper 26.2 validation and restart/chunk-unload tests.
 
