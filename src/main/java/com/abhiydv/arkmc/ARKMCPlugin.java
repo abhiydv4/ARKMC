@@ -2,6 +2,7 @@ package com.abhiydv.arkmc;
 
 import com.abhiydv.arkmc.dragon.DragonRegistry;
 import com.abhiydv.arkmc.dragon.fire.FireDragonSpawnManager;
+import com.abhiydv.arkmc.dragon.fire.FireDragonEggListener;
 import com.abhiydv.arkmc.dragon.fire.FireDragonSpawner;
 import com.abhiydv.arkmc.storage.DatabaseManager;
 import com.abhiydv.arkmc.storage.DragonRepository;
@@ -38,6 +39,7 @@ public final class ARKMCPlugin extends JavaPlugin {
         }
         PluginCommand command = Objects.requireNonNull(getCommand("arkmc"), "Missing arkmc command in plugin.yml");
         command.setExecutor(new ARKMCCommand(this));
+        getServer().getPluginManager().registerEvents(new FireDragonEggListener(this), this);
         fireDragonSpawnManager = new FireDragonSpawnManager(this, new FireDragonSpawner(this));
         fireDragonSpawnManager.start();
         getLogger().info("Loaded " + dragonRegistry.size() + " dragon species into the registry.");
