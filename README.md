@@ -1,6 +1,6 @@
 # ARKMC
 
-ARKMC is a Paper server plugin project for a dragon-focused survival experience.
+ARKMC is a dragon-focused survival plugin for Paper servers. The project is being built in eight species phases, with shared systems reused across all dragons.
 
 ## Target platform
 
@@ -10,37 +10,69 @@ ARKMC is a Paper server plugin project for a dragon-focused survival experience.
 - Persistence: SQLite
 - CI: GitHub Actions
 
-## Planned dragon species
+## Dragon species
 
-Fire, Ice, Shadow, Poison, Lightning, Earth, Light and Ancient.
+1. Fire Dragon
+2. Ice Dragon
+3. Poison Dragon
+4. Lightning Dragon
+5. Earth Dragon
+6. Shadow Dragon
+7. Light Dragon
+8. Ancient Dragon
 
-## Eight-phase development roadmap
+## Current development status
 
-Each dragon will be designed and implemented in its own phase, covering appearance, AI, stats, abilities, egg, nest, spawn limits, taming, drops, equipment, persistence and tests.
+### Shared engine foundation
 
-See [docs/DRAGON_PHASES.md](docs/DRAGON_PHASES.md) for the phase order and completion checklist.
+- Stable IDs and registry for all eight dragon species.
+- Shared dragon behavior and tame-state definitions.
+- Validated dragon identity and common stat model.
+- SQLite identity persistence and atomic exactly-once death/loot claims.
+- Protection against an old save snapshot resurrecting a dragon already marked dead.
+- `/arkmc info` and admin-only `/arkmc reload`.
+- Automated tests for registry IDs, identity validation, SQLite persistence and death-claim idempotency.
+
+### Phase 1: Fire Dragon (in progress)
+
+- [x] Level 1-50 stat scaling model for health, armor, bite, claw, tail, ground speed, flight speed, stamina and torpor.
+- [x] Configurable level-1 baseline values in `config.yml`.
+- [x] Unit tests for level 1, level 50, invalid levels and configuration overrides.
+- [ ] Server-side dragon entity and spawn adapter.
+- [ ] Natural spawning, biome rules, population caps and nests.
+- [ ] Fire Dragon AI, territory defense and combat.
+- [ ] Fire Breath, Fireball and Ember Roar.
+- [ ] Egg, incubation and hatching.
+- [ ] Knockout, torpor, food taming, naming and ownership.
+- [ ] Exactly-once Fire Dragon loot, armor, weapon and recipes.
+- [ ] Mounting, flight, inspection and persistence integration.
+- [ ] Full phase-end audit and live Paper 26.2 server validation.
+
+See [the Fire Dragon specification](docs/dragons/PHASE-01-FIRE.md) for design details and proposed balance values.
 
 ## Gameplay roadmap
 
-- Biome-aware wild dragon spawning and world nests
-- Guarded dragon eggs and hatching
-- Knockout and inventory-based food taming
-- Dragon naming and owner-selected behaviour
-- Follow, stay, guard, riding and flight
-- Species abilities, loot, armor and weapons
-- Nearby dragon inspection (30 blocks by default) and extended spyglass inspection
-- Repository-maintained resource-pack assets
+The complete target experience includes biome-aware wild dragon spawning, guarded nests and eggs, incubation and hatching, knockout taming, owner behavior modes, riding and flight, species abilities, unique loot, equipment, crafting and inspection.
 
-## Build
+The vanilla-client visual pipeline is still being investigated. A normal resource pack does not automatically provide arbitrary animated 3D models for custom entities, so custom model support will not be claimed until tested on an unmodified vanilla client.
 
-The GitHub Actions workflow builds with Java 25 and Gradle, then uploads the plugin JAR as a workflow artifact.
+## Build and test
 
-For a local build with Gradle 9.2.1 installed:
+With Gradle 9.2.1 and Java 25 installed:
 
-    gradle clean build
+    gradle clean test build
 
-Output: build/libs/ARKMC-0.1.0-SNAPSHOT.jar
+The GitHub Actions workflow runs the Java 25 build and tests, then uploads the plugin JAR as an artifact.
 
-## Current status
+Expected JAR: `build/libs/ARKMC-0.1.0-SNAPSHOT.jar`
 
-The repository currently contains the initial plugin foundation, configuration, SQLite schema initialization, /arkmc command and CI workflow. Dragon gameplay systems and final 3D assets are not implemented yet.
+## Documentation
+
+- [Eight-phase roadmap](docs/DRAGON_PHASES.md)
+- [Mandatory phase-end audit](docs/PHASE_END_AUDIT.md)
+- [Resource-pack asset registry](docs/resource-pack/ASSET_REGISTRY.md)
+- [Resource-pack project notes](resource-pack/README.md)
+
+## Important status note
+
+A passing automated build proves compilation and automated tests only. It does not prove live gameplay. Each dragon phase remains incomplete until its full acceptance checklist and Paper-server tests pass.
