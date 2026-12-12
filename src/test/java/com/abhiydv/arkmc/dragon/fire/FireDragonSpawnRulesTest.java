@@ -65,7 +65,8 @@ class FireDragonSpawnRulesTest {
     @Test void disabledSettingsNeverAllowSpawn() {
         var disabled = new FireDragonSpawnRules.Settings(false, Set.of("BADLANDS"),
                 3, 1, 48, 96, 256, 0.03, 0.08);
-        assertFalse(FireDragonSpawnRules.evaluate(candidate(), disabled, 0.0).allowed());
+        assertEquals(FireDragonSpawnRules.Rejection.SPAWNING_DISABLED,
+                FireDragonSpawnRules.evaluate(candidate(), disabled, 0.0).rejection());
     }
 
     @Test void rejectsInvalidConfiguration() {
