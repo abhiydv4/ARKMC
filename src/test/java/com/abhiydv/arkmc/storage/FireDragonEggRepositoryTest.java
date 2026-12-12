@@ -129,6 +129,27 @@ class FireDragonEggRepositoryTest {
     }
 
     @Test
+    void findsPlacedEggByExactBlockAndStopsFindingAfterPickup() throws Exception {
+        try (Connection connection = createDatabase()) {
+            FireDragonEggRepository repository = new FireDragonEggRepository(connection);
+            UUID nestId = insertNest(connection);
+            UUID eggId = UUID.randomUUID();
+            UUID worldId = UUID.randomUUID();
+            assertTrue(repository.createForNest(nestId, eggId));
+            assertTrue(repository.transition(eggId, FireDragonEggState.IN_NEST,
+                    FireDragonEggState.ITEM, null, null, null, null));
+            assertTrue(repository.transition(eggId, FireDragonEggState.ITEM,
+                    FireDragonEggState.PLACED, worldId, 30.0, 72.0, -10.0));
+
+            assertTrue(repository.findAt(worldId, 30, 72, -10).isPresent());
+            assertTrue(repository.findAt(worldId, 31, 72, -10).isEmpty());
+            assertTrue(repository.transition(eggId, FireDragonEggState.PLACED,
+                    FireDragonEggState.ITEM, null, null, null, null));
+            assertTrue(repository.findAt(worldId, 30, 72, -10).isEmpty());
+        }
+    }
+
+    @Test
     void rejectsIllegalTransitionsAndInvalidProgress() throws Exception {
         try (Connection connection = createDatabase()) {
             FireDragonEggRepository repository = new FireDragonEggRepository(connection);
