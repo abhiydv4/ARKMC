@@ -58,7 +58,10 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 - [x] Startup reconciliation checks tracked eggs only in already-loaded chunks and marks missing placed eggs DESTROYED without force-loading chunks.
 - [x] Repository tests cover recovery listing and one-time destruction claims.
 - [ ] Full crash-safe inventory/world reconciliation, pending-operation recovery and live Paper event validation.
-- [ ] Real-time incubation, temperature rules and hatchling creation.
+- [x] Scheduled real-time egg incubation with configurable 20-minute warm-time requirement.
+- [x] Nether warmth and nearby overworld heat-source checks; cold conditions pause rather than reset progress.
+- [x] Incubation progress persists in SQLite and heat scans avoid unloaded chunks.
+- [ ] Hatchling entity creation, ownership/AI and restart validation.
 - [ ] Connect real nest-distance lookup to the natural spawn scanner.
 - [ ] Final Fire Dragon entity/model and vanilla-client validation.
 - [ ] Fire Dragon AI, abilities, taming, loot, crafting, riding and inspection.
@@ -74,7 +77,7 @@ The Ender Dragon remains a temporary test placeholder. Natural spawning and auto
 - Original block states are retained in memory. If placement or SQLite persistence fails, the generator restores the original blocks.
 - Admin test command: `/arkmc nest fire`. Enable `species.fire.nests.enabled: true` before use. The command is intentionally not an automatic world-generation feature. Issue the nest's unique egg with `/arkmc egg give <nest-uuid>`; right-click a block to place it, then break the tracked egg block to collect it.
 - This does not integrate third-party claim plugins. The conservative natural-block check is a basic no-overwrite safeguard, not a claim-protection guarantee. Nest protection radius is metadata only until protection events are implemented.
-- A PDC-tagged physical egg item, admin issuance command, placement/pickup event handling and exact-location lookup are implemented. SQLite compare-and-set transitions make duplicate copies of an item unable to create multiple active eggs. Loaded-chunk missing-block reconciliation and explosion destruction handling are implemented. Full crash-safe inventory/world reconciliation is still pending because a process crash between a database transition and a Bukkit inventory/block mutation can leave an egg needing administrative recovery. Real-time incubation and hatchling entity are also pending. The scanner still does not use the repository's nearest-nest query.
+- A PDC-tagged physical egg item, admin issuance command, placement/pickup event handling and exact-location lookup are implemented. SQLite compare-and-set transitions make duplicate copies of an item unable to create multiple active eggs. Loaded-chunk missing-block reconciliation and explosion destruction handling are implemented. Full crash-safe inventory/world reconciliation is still pending because a process crash between a database transition and a Bukkit inventory/block mutation can leave an egg needing administrative recovery. Real-time incubation is implemented: Nether eggs are warm by default; in other environments an egg needs a nearby heat source within the configured radius. Cold conditions pause progress. The default 20 minutes counts only warm time, and progress is saved to SQLite. At 100%, the egg is marked ready for the separate hatchling implementation. A live Paper gameplay test and hatchling entity are still pending. The scanner still does not use the repository's nearest-nest query.
 
 ## Current Phase 1 checkpoint count
 - 12 checkpoints are defined for each species phase.
