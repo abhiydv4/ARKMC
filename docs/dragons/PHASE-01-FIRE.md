@@ -101,3 +101,8 @@ This class only returns a decision. It does not navigate, set a target, attack, 
 ## Runtime identity synchronization
 
 `FireDragonRuntimeController` runs every 100 ticks (5 seconds). It reads active Fire Dragon identities, scans entities in already-loaded worlds, and matches temporary Ender Dragon prototypes by their `dragon_id` and `dragon_species` persistent-data tags. When the live position or health changes, it writes an updated identity to SQLite while preserving owner, name, level, tame state and behavior. It does not force-load chunks, enable vanilla Ender Dragon AI, move entities, select targets or apply damage. The controller is registered with plugin enable/disable and the ARKMC reload lifecycle. Automated compilation and tests pass; live Paper restart and gameplay validation remain pending.
+
+
+## Damage, immunity and death claims
+
+The current tagged Fire Dragon entity adapter is immune to FIRE, FIRE_TICK, LAVA and HOT_FLOOR damage. The death listener clears vanilla drops and experience, loads the persisted dragon identity and atomically claims the death in SQLite before generating any drops. A repeated or unclaimable death produces no drops. Wild loot is configurable: 4–8 Fire Scales, 1–3 Fire Claws, 0–2 Burning Fangs and a Fire Heart at a default 8% chance. Tamed dragons drop nothing by default. On a database error, drops are suppressed to avoid duplication. Items currently use vanilla materials and display names; custom models and live Paper validation remain pending.
