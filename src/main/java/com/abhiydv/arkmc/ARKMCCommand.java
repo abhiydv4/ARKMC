@@ -1,6 +1,8 @@
 package com.abhiydv.arkmc;
 
 import com.abhiydv.arkmc.dragon.DragonIdentity;
+import com.abhiydv.arkmc.dragon.fire.FireDragonNest;
+import com.abhiydv.arkmc.dragon.fire.FireDragonNestGenerator;
 import com.abhiydv.arkmc.dragon.fire.FireDragonSpawner;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -65,7 +67,34 @@ public final class ARKMCCommand implements CommandExecutor {
             }
             return true;
         }
-        sender.sendMessage(ChatColor.RED + "Usage: /arkmc [info|reload|spawn fire [level]]");
+        if (args[0].equalsIgnoreCase("nest")) {
+            if (!sender.hasPermission("arkmc.admin")) {
+                sender.sendMessage(ChatColor.RED + "You do not have permission to do that.");
+                return true;
+            }
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(ChatColor.RED + "Only an in-game player can generate a test nest.");
+                return true;
+            }
+            if (args.length != 2 || !args[1].equalsIgnoreCase("fire")) {
+                sender.sendMessage(ChatColor.RED + "Usage: /arkmc nest fire");
+                return true;
+            }
+            try {
+                FireDragonNest nest = new FireDragonNestGenerator(plugin, plugin.getFireDragonNestRepository())
+                        .generate(player.getLocation());
+                sender.sendMessage(ChatColor.GREEN + "Generated Fire Dragon nest " + nest.nestId()
+                        + " at " + (int) nest.x() + ", " + (int) nest.y() + ", " + (int) nest.z()
+                        + " and saved it to SQLite.");
+            } catch (IllegalArgumentException exception) {
+                sender.sendMessage(ChatColor.RED + exception.getMessage());
+            } catch (Exception exception) {
+                plugin.getLogger().severe("Could not generate Fire Dragon nest: " + exception.getMessage());
+                sender.sendMessage(ChatColor.RED + "Nest generation failed. Check the server console.");
+            }
+            return true;
+        }
+        sender.sendMessage(ChatColor.RED + "Usage: /arkmc [info|reload|spawn fire [level]|nest fire]");
         return true;
     }
 }
