@@ -70,7 +70,7 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 - [x] Enforce saved nest protection radius for block breaking/placing, explosions and piston movement; admin bypass and fail-closed database errors.
 - [x] Add and unit-test the Fire Dragon nest-defense response policy: ignore beyond 24 blocks, warn within 24, defend within 12, and treat intruders within 5 blocks as an immediate egg threat.
 - [x] Add pure Fire Dragon threat assessment decisions for same-world, wild/conscious, owner/trusted, line-of-sight, health-retreat and egg-critical checks; this remains decision logic only.
-- [x] Connect the policy to a scheduled player-proximity monitor: it detects wild Fire Dragon prototypes near saved nests and sends escalating, cooldown-limited territory warnings to nearby players.
+- [x] Add a scheduled Fire Dragon runtime controller that finds tagged prototype entities in already-loaded worlds and synchronizes their position, health and max-health to SQLite every 5 seconds; it does not enable vanilla Ender Dragon AI or perform combat.\n- [x] Connect the policy to a scheduled player-proximity monitor: it detects wild Fire Dragon prototypes near saved nests and sends escalating, cooldown-limited territory warnings to nearby players.
 - [ ] Connect defense responses to actual dragon movement, targeting and combat. The current Ender Dragon placeholder intentionally has AI disabled, so the monitor does not make it attack.
 - [ ] Final Fire Dragon entity/model and vanilla-client validation.
 - [ ] Connect defense responses to a real Fire Dragon AI/entity adapter with safe owner/trusted-player exclusions.
