@@ -44,6 +44,7 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 - [x] Repository tests for exactly-once egg consumption, rejection of incomplete eggs and one-time SPAWNED transition.
 - [ ] Final living hatchling model, movement/AI, ownership and live Paper restart validation.
 - [x] Connect real nest-distance query to spawn scanner.
+- [x] Add a scheduled runtime controller for tagged Fire Dragon prototypes; synchronize live position, health and maximum health to SQLite every 5 seconds, scanning only entities in loaded worlds. It does not enable vanilla boss AI or execute combat.
 - [ ] Replace Ender Dragon placeholder with final Fire Dragon entity/model.
 - [ ] Live Paper 26.2 spawn/nest validation.
 - [x] Add active nest-radius protection for block break/place, explosions and piston movement, with admin bypass and fail-closed database errors.
@@ -95,3 +96,8 @@ Important limitation: this is a player-warning connection, not living dragon AI.
 `FireDragonThreatAssessment` is a Bukkit-independent decision policy for a future Fire Dragon controller. It ignores candidates in another world, non-wild/unconscious dragons, the owner, trusted players, players without line of sight, and invalid health values. It selects an intruder for nest defense inside the 12-block defense zone, marks the 24-block outer zone as warning-only, retreats at or below 15% health except when an egg is in the 5-block critical zone, and prioritizes egg defense in that critical zone.
 
 This class only returns a decision. It does not navigate, set a target, attack, or implement trusted-player storage. Those remain blocked on a real living dragon entity/controller and live Paper validation.
+
+
+## Runtime identity synchronization
+
+`FireDragonRuntimeController` runs every 100 ticks (5 seconds). It reads active Fire Dragon identities, scans entities in already-loaded worlds, and matches temporary Ender Dragon prototypes by their `dragon_id` and `dragon_species` persistent-data tags. When the live position or health changes, it writes an updated identity to SQLite while preserving owner, name, level, tame state and behavior. It does not force-load chunks, enable vanilla Ender Dragon AI, move entities, select targets or apply damage. The controller is registered with plugin enable/disable and the ARKMC reload lifecycle. Automated compilation and tests pass; live Paper restart and gameplay validation remain pending.
