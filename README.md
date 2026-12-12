@@ -40,7 +40,10 @@ ARKMC is a dragon-focused survival plugin for Paper servers. The project is bein
 - [x] First server-side entity adapter using the native vanilla Ender Dragon as a temporary prototype.
 - [x] Admin test command: `/arkmc spawn fire [level]` (levels 1-50); prototype identity is tagged on the entity with persistent data and saved to SQLite.
 - [ ] Replace prototype presentation with the final Fire Dragon appearance after vanilla-client model validation.
-- [ ] Natural spawning, biome rules, population caps and nests.
+- [x] Deterministic Fire Dragon spawn eligibility policy with biome whitelist, safe-location gate, world/chunk caps, player-distance window, nest-spacing gate and day/night chance weighting.
+- [x] Configurable Fire Dragon spawn policy values in `config.yml`; natural spawning remains disabled until the real entity and nest lifecycle are ready.
+- [ ] Connect the tested policy to a scheduled world scanner and actual entity spawning.
+- [ ] Nest generation, persistence and territory lifecycle.
 - [ ] Fire Dragon AI, territory defense and combat.
 - [ ] Fire Breath, Fireball and Ember Roar.
 - [ ] Egg, incubation and hatching.
@@ -49,7 +52,7 @@ ARKMC is a dragon-focused survival plugin for Paper servers. The project is bein
 - [ ] Mounting, flight, inspection and restart entity reconciliation.
 - [ ] Full phase-end audit and live Paper 26.2 server validation.
 
-The current Ender Dragon is explicitly a **temporary test placeholder**. Its default boss mechanics and visuals are not the completed Fire Dragon gameplay. The admin spawn command is for controlled development tests only; natural spawning is not enabled by this step.
+The current Ender Dragon is explicitly a **temporary test placeholder**. Its default boss mechanics and visuals are not the completed Fire Dragon gameplay. The admin spawn command is for controlled development tests only. The natural-spawn policy is implemented and unit-tested, but no world scanner or natural entity spawning is wired yet; spawning is explicitly disabled in config.
 
 ## Gameplay roadmap
 
@@ -65,15 +68,22 @@ With Gradle 9.2.1 and Java 25 installed:
 
 Paper API is declared as `compileOnly` for the plugin runtime and separately as `testImplementation` so Bukkit configuration classes used by unit tests are present on the test compile/runtime classpaths.
 
-### Latest CI failure and correction
+### Latest CI verification
 
-- The failed run `48982592064` compiled main sources successfully but failed at `:compileTestJava`.
-- Root cause: `FireDragonStatsTest` imports Bukkit `YamlConfiguration`, while Paper API had only been declared as `compileOnly`.
-- Correction: added the same Paper API dependency as `testImplementation`. The workflow must pass again before this fix is considered verified.
+- Run `48982898621` completed successfully: Java 25 setup, Gradle setup, compilation, all tests and plugin JAR upload passed.
+- The preceding failure `48982592064` was caused by Paper API being absent from the test compile classpath.
+- Correction: Paper API remains `compileOnly` for the plugin and is also declared as `testImplementation` for tests. The corrected dependency has now been verified by the successful workflow.
 
 The GitHub Actions workflow runs the Java 25 build and tests, then uploads the plugin JAR as an artifact.
 
 Expected JAR: `build/libs/ARKMC-0.1.0-SNAPSHOT.jar`
+
+## Latest development step: Fire Dragon spawn policy
+
+- Added a deterministic, Bukkit-world-independent eligibility policy so spawn constraints can be tested without creating entities.
+- Added unit tests for allowed/blocked biomes, unsafe locations, world/chunk caps, player distance, nest spacing, day/night chance weighting, disabled mode and invalid settings.
+- Added all spawn settings to `config.yml`. Natural spawning remains disabled because the current entity is only an Ender Dragon prototype and nest generation/persistence is not implemented.
+- This step does not claim natural spawning is active.
 
 ## Documentation
 
