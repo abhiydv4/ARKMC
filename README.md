@@ -72,6 +72,8 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 - [x] Add pure Fire Dragon threat assessment decisions for same-world, wild/conscious, owner/trusted, line-of-sight, health-retreat and egg-critical checks; this remains decision logic only.
 - [x] Add a scheduled Fire Dragon runtime controller that finds tagged prototype entities in already-loaded worlds and synchronizes their position, health and max-health to SQLite every 5 seconds; it does not enable vanilla Ender Dragon AI or perform combat.
 - [x] Connect the policy to a scheduled player-proximity monitor: it detects wild Fire Dragon prototypes near saved nests and sends escalating, cooldown-limited territory warnings to nearby players.
+
+- [x] Add a close-range nest-combat prototype: wild tagged Fire Dragons with a saved nest nearby can strike visible intruders within configured range, with damage and per-dragon/player cooldown settings. It does not navigate or fly; the target must already be near the prototype.
 - [ ] Connect defense responses to actual dragon movement, targeting and combat. The current Ender Dragon placeholder intentionally has AI disabled, so the monitor does not make it attack.
 - [ ] Final Fire Dragon entity/model and vanilla-client validation.
 - [ ] Connect defense responses to a real Fire Dragon AI/entity adapter with safe owner/trusted-player exclusions.
@@ -117,3 +119,8 @@ A passing automated build proves compilation and automated tests only. Each phas
 ## Fire Dragon damage and death handling
 
 Tagged Fire Dragon prototype entities ignore fire, fire-tick, lava and hot-floor damage. On death, the listener clears vanilla drops and experience, reads the saved identity, then atomically claims the death in SQLite before rolling loot. This prevents duplicate loot if a death callback is repeated. Wild dragons can drop 4–8 Fire Scales, 1–3 Fire Claws, 0–2 Burning Fangs and a Fire Heart at the configured chance (default 8%). Tamed dragons drop nothing by default. If the database cannot safely claim death, all drops are suppressed and an error is logged. Loot currently uses vanilla item materials with custom display names; custom item models and live Paper gameplay tests remain pending.
+
+
+## Close-range Fire Dragon nest combat prototype
+
+A scheduled controller checks wild, tagged Fire Dragon prototype entities near persisted nests. It considers players inside the nest's warning/defense zones, excludes the saved owner, requires line of sight, applies the existing threat-assessment policy and strikes only when the player is also within the configured distance of the dragon. Defaults are 5 blocks, 6 damage and a 60-tick cooldown per dragon/player pair. The controller runs on the main thread and stops/restarts with plugin lifecycle and reload. It does not pathfind, fly, pursue targets or provide full dragon AI; players must approach the stationary prototype. Trusted-player persistence and live Paper gameplay validation remain pending.
