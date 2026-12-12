@@ -15,6 +15,7 @@ public final class FireDragonSpawnRules {
 
     public enum Rejection {
         NONE,
+        SPAWNING_DISABLED,
         DISABLED_BIOME,
         UNSAFE_LOCATION,
         WORLD_POPULATION_LIMIT,
@@ -100,7 +101,7 @@ public final class FireDragonSpawnRules {
         if (!Double.isFinite(chanceRoll) || chanceRoll < 0.0 || chanceRoll >= 1.0) {
             throw new IllegalArgumentException("Chance roll must be in [0, 1)");
         }
-        if (!settings.enabled()) return Decision.reject(Rejection.UNSAFE_LOCATION);
+        if (!settings.enabled()) return Decision.reject(Rejection.SPAWNING_DISABLED);
         if (!settings.allowedBiomes().contains(candidate.biome().toUpperCase(Locale.ROOT))) {
             return Decision.reject(Rejection.DISABLED_BIOME);
         }
