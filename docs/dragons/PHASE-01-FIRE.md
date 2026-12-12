@@ -48,7 +48,8 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 - [ ] Live Paper 26.2 spawn/nest validation.
 - [x] Add active nest-radius protection for block break/place, explosions and piston movement, with admin bypass and fail-closed database errors.
 - [x] Add pure nest-defense decision policy and boundary tests: IGNORE outside 24 blocks, WARN within 24, DEFEND within 12, and EGG_CRITICAL within 5 blocks.
-- [x] Add pure threat assessment decisions for world, tame state, owner/trusted status, line of sight, low-health retreat and critical egg defense. This does not perform movement or damage.\n- [x] Connect the policy to a scheduled monitor that checks wild Fire Dragon prototypes near persisted nests and sends escalating, cooldown-limited messages to players inside the warning radius.
+- [x] Add pure threat assessment decisions for world, tame state, owner/trusted status, line of sight, low-health retreat and critical egg defense. This does not perform movement or damage.
+- [x] Connect the policy to a scheduled monitor that checks wild Fire Dragon prototypes near persisted nests and sends escalating, cooldown-limited messages to players inside the warning radius.
 - [ ] Connect DEFEND and EGG_CRITICAL responses to real dragon navigation, targeting and combat. The current Ender Dragon placeholder intentionally has AI disabled, so no attacks are performed.
 - [ ] Implement living Fire Dragon AI, navigation, player targeting and combat; then implement abilities, taming, loot, crafting, riding and inspection.
 
