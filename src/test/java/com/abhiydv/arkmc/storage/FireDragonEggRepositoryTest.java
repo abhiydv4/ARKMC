@@ -150,6 +150,29 @@ class FireDragonEggRepositoryTest {
     }
 
     @Test
+    void listsPlacedEggsForRecoveryAndAllowsOneTimeDestructionClaim() throws Exception {
+        try (Connection connection = createDatabase()) {
+            FireDragonEggRepository repository = new FireDragonEggRepository(connection);
+            UUID nestId = insertNest(connection);
+            UUID eggId = UUID.randomUUID();
+            UUID worldId = UUID.randomUUID();
+            assertTrue(repository.createForNest(nestId, eggId));
+            assertTrue(repository.transition(eggId, FireDragonEggState.IN_NEST,
+                    FireDragonEggState.ITEM, null, null, null, null));
+            assertTrue(repository.transition(eggId, FireDragonEggState.ITEM,
+                    FireDragonEggState.PLACED, worldId, 4.0, 65.0, 9.0));
+
+            assertEquals(1, repository.findPlacedEggs().size());
+            assertTrue(repository.transition(eggId, FireDragonEggState.PLACED,
+                    FireDragonEggState.DESTROYED, null, null, null, null));
+            assertFalse(repository.transition(eggId, FireDragonEggState.PLACED,
+                    FireDragonEggState.DESTROYED, null, null, null, null));
+            assertTrue(repository.findPlacedEggs().isEmpty());
+            assertEquals(FireDragonEggState.DESTROYED, repository.find(eggId).orElseThrow().state());
+        }
+    }
+
+    @Test
     void rejectsIllegalTransitionsAndInvalidProgress() throws Exception {
         try (Connection connection = createDatabase()) {
             FireDragonEggRepository repository = new FireDragonEggRepository(connection);
