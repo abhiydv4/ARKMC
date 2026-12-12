@@ -14,7 +14,7 @@ public final class ARKMCCommand implements CommandExecutor {
         if (args.length == 0 || args[0].equalsIgnoreCase("info")) {
             sender.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "ARKMC " + ChatColor.GRAY + "Dragon Survival");
             sender.sendMessage(ChatColor.YELLOW + "Version: " + ChatColor.WHITE + plugin.getPluginMeta().getVersion());
-            sender.sendMessage(ChatColor.YELLOW + "Dragon species planned: " + ChatColor.WHITE + "8");
+            sender.sendMessage(ChatColor.YELLOW + "Registered species: " + ChatColor.WHITE + plugin.getDragonRegistry().size());
             sender.sendMessage(ChatColor.YELLOW + "Storage: " + ChatColor.WHITE + "SQLite");
             return true;
         }
