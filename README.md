@@ -82,13 +82,14 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 - [x] Wild Fire Dragon loot policy: 4–8 Fire Scales, 1–3 Fire Claws, 0–2 Burning Fangs and configurable 8% base Fire Heart chance.
 - [x] Tamed dragons drop nothing by default; loot and tamed-drop behavior are configurable.
 - [x] Fire Breath, Fireball and Ember Roar prototype activation with configured range/cooldowns and target effects; living dragon AI and live gameplay balance remain pending.
-- [ ] Taming, crafting, riding and inspection.
+- [x] Fire Dragon knockout, persistent torpor decay, configured food-based taming progress and owner assignment prototype; naming and living AI remain pending.
+- [ ] Crafting, riding and inspection.
 - [ ] Full phase-end audit and Paper 26.2 gameplay validation.
 
 The Ender Dragon remains a temporary test placeholder with AI disabled. A scheduled monitor now warns players near a wild prototype's saved nest, with a 10-second per-player/per-nest cooldown. This is warning behavior only, not dragon movement or combat. A separate tested, Bukkit-independent threat-assessment policy now defines safe candidate filtering, warning-only decisions, nest defense, low-health retreat, and egg-critical priority. It still does not execute movement or damage. Natural spawning and automatic nest generation remain disabled. Physical nests can currently be generated manually by an admin after enabling `species.fire.nests.enabled`.
 
 ## Fire Dragon nest persistence and physical generation
-- SQLite schema version 4 stores nest UUID, world UUID, center coordinates, protection radius, optional egg UUID and creation time, plus a unique Fire Dragon egg row per nest with lifecycle state and incubation progress.
+- SQLite schema version 5 stores dragon taming torpor/progress in addition to nest UUID, world UUID, center coordinates, protection radius, optional egg UUID and creation time, plus a unique Fire Dragon egg row per nest with lifecycle state and incubation progress.
 - The repository supports transactional create-if-spaced, lookup, list, nearest-distance, per-world count and deletion.
 - The generator builds a 13-block scorched-stone footprint inside a 5x5 area using blackstone, basalt and a magma-block center.
 - It checks that every target chunk is already loaded, the world border contains the placement, the terrain is sufficiently level, and every replaced surface block belongs to a conservative natural-terrain allowlist. Player-built blocks, tile entities, liquids and hazards are rejected.
@@ -130,3 +131,8 @@ A scheduled controller checks wild, tagged Fire Dragon prototype entities near p
 ## Fire Dragon ability prototype
 
 A scheduled controller now connects three configured abilities to wild tagged Fire Dragon prototypes guarding persisted nests. Fire Breath checks a forward cone and range, renders flame/smoke particles, deals direct damage and briefly ignites the target. Fireball launches a non-explosive SmallFireball projectile toward a visible target. Ember Roar damages and knocks back visible players in its radius with flame/smoke effects. Each ability has an independent per-dragon cooldown; ranges, damage and cooldowns are configurable. The controller only scans already-loaded world entities and runs on the main thread. It does not provide dragon navigation, pursuit or flight. The current Ender Dragon placeholder must already be facing/near the player for abilities to trigger. Fireball projectile damage follows Paper's projectile behavior and requires live server balancing. Natural spawning remains disabled.
+
+
+## Fire Dragon taming prototype
+
+SQLite schema v5 stores torpor and taming progress per dragon. Wild Fire Dragon prototypes can be knocked unconscious when a non-lethal hit would take health to or below the configured knockout percentage (default 20%). The knockout event is cancelled, health is set to the threshold, AI is disabled, and the dragon identity is persisted as UNCONSCIOUS. Torpor starts from the configured Fire Dragon torpor stat and decays once per second by the configured rate. At zero torpor the dragon wakes and returns to WILD. Right-clicking an unconscious prototype while holding the configured food item (default COOKED_BEEF) consumes one item and adds configured taming progress. At 100%, the player becomes owner, the identity changes to TAMED/FOLLOW, and the dragon receives a tamed prototype label. Rules and repository persistence have automated tests. Limitations: this is a prototype feeding interaction, not a custom Ember Meat item; there is no naming prompt, owner command UI, trusted-player system, actual following AI, offline torpor simulation, or live Paper validation yet.
