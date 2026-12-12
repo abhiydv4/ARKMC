@@ -37,7 +37,7 @@ ARKMC is a dragon-focused survival plugin for Paper servers. The project is bein
 
 - [x] Level 1-50 stat scaling model for health, armor, bite, claw, tail, ground speed, flight speed, stamina and torpor.
 - [x] Configurable level-1 baseline values in `config.yml`.
-- [x] Unit tests for level 1, level 50, invalid levels and configuration overrides.
+- [x] Unit tests for level 1, level 50, invalid levels, configuration overrides and continued level scaling after an override.
 - [ ] Server-side dragon entity and spawn adapter.
 - [ ] Natural spawning, biome rules, population caps and nests.
 - [ ] Fire Dragon AI, territory defense and combat.
