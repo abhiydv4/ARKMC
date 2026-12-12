@@ -32,13 +32,25 @@ public final class FireDragonEggListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEggPlace(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND || event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK) return;
+        Block clicked = event.getClickedBlock();
+        if (clicked == null) return;
+        if (clicked.getType() == Material.DRAGON_EGG) {
+            try {
+                if (repository.findAt(clicked.getWorld().getUID(), clicked.getX(), clicked.getY(), clicked.getZ()).isPresent()) {
+                    event.setCancelled(true);
+                    return;
+                }
+            } catch (SQLException exception) {
+                event.setCancelled(true);
+                plugin.getLogger().log(Level.SEVERE, "Could not validate Fire Dragon Egg interaction", exception);
+                return;
+            }
+        }
         ItemStack held = event.getItem();
         UUID eggId = eggItems.readId(held);
         if (eggId == null) return;
 
         event.setCancelled(true);
-        Block clicked = event.getClickedBlock();
-        if (clicked == null) return;
         Block target = clicked.getRelative(event.getBlockFace());
         if (!target.getType().isAir() && !target.isPassable()) {
             event.getPlayer().sendMessage("That location cannot hold a Fire Dragon Egg.");
