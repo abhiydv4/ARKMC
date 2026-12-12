@@ -11,8 +11,11 @@ repositories {
 }
 
 dependencies {
-    // Paper 26.2 uses the new build/channel version scheme.
+    // Paper 26.2 API is compile-only for the plugin, but tests also compile
+    // against Bukkit configuration classes such as YamlConfiguration.
     compileOnly 'io.papermc.paper:paper-api:26.2.build.129-stable'
+    testImplementation 'io.papermc.paper:paper-api:26.2.build.129-stable'
+
     implementation 'org.xerial:sqlite-jdbc:3.50.3.0'
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
