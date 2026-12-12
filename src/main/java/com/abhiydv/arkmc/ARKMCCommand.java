@@ -1,6 +1,12 @@
 package com.abhiydv.arkmc;
 
 import com.abhiydv.arkmc.dragon.DragonIdentity;
+import com.abhiydv.arkmc.dragon.DragonBehavior;
+import com.abhiydv.arkmc.dragon.DragonTameState;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.EnderDragon;
+import org.bukkit.entity.Entity;
+import org.bukkit.persistence.PersistentDataType;
 import com.abhiydv.arkmc.dragon.fire.FireDragonNest;
 import com.abhiydv.arkmc.dragon.fire.FireDragonNestGenerator;
 import com.abhiydv.arkmc.dragon.fire.FireDragonEgg;
@@ -90,6 +96,59 @@ public final class ARKMCCommand implements CommandExecutor {
             }
             return true;
         }
+        if (args[0].equalsIgnoreCase("dragon")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(ChatColor.RED + "Only a player can manage an owned dragon.");
+                return true;
+            }
+            if (args.length < 4 || !(args[1].equalsIgnoreCase("rename") || args[1].equalsIgnoreCase("behavior"))) {
+                sender.sendMessage(ChatColor.RED + "Usage: /arkmc dragon rename <dragon-uuid> <name> OR /arkmc dragon behavior <dragon-uuid> <follow|stay|guard|passive|aggressive>");
+                return true;
+            }
+            try {
+                UUID dragonId = UUID.fromString(args[2]);
+                DragonIdentity old = plugin.getDragonRepository().findById(dragonId);
+                if (old == null || old.tameState() != DragonTameState.TAMED
+                        || !player.getUniqueId().equals(old.ownerId())) {
+                    sender.sendMessage(ChatColor.RED + "That dragon is not owned by you.");
+                    return true;
+                }
+                DragonIdentity updated;
+                if (args[1].equalsIgnoreCase("rename")) {
+                    String name = String.join(" ", java.util.Arrays.copyOfRange(args, 3, args.length)).trim();
+                    if (name.isBlank() || name.length() > 32 || name.matches(".*[§&].*")) {
+                        sender.sendMessage(ChatColor.RED + "Name must be 1-32 characters and cannot contain formatting codes.");
+                        return true;
+                    }
+                    updated = new DragonIdentity(old.dragonId(), old.species(), old.worldId(),
+                            old.x(), old.y(), old.z(), old.ownerId(), name, old.level(), old.health(),
+                            old.maxHealth(), old.tameState(), old.behavior());
+                } else {
+                    DragonBehavior behavior;
+                    try { behavior = DragonBehavior.valueOf(args[3].toUpperCase(java.util.Locale.ROOT)); }
+                    catch (IllegalArgumentException exception) {
+                        sender.sendMessage(ChatColor.RED + "Behavior must be follow, stay, guard, passive or aggressive.");
+                        return true;
+                    }
+                    if (behavior == DragonBehavior.HOSTILE) {
+                        sender.sendMessage(ChatColor.RED + "HOSTILE is reserved for wild dragons.");
+                        return true;
+                    }
+                    updated = new DragonIdentity(old.dragonId(), old.species(), old.worldId(),
+                            old.x(), old.y(), old.z(), old.ownerId(), old.customName(), old.level(),
+                            old.health(), old.maxHealth(), old.tameState(), behavior);
+                }
+                plugin.getDragonRepository().save(updated);
+                syncLoadedDragon(updated);
+                sender.sendMessage(ChatColor.GREEN + "Dragon record updated. Behavior is stored, but active follow/stay/guard AI is not implemented yet.");
+            } catch (IllegalArgumentException exception) {
+                sender.sendMessage(ChatColor.RED + "Invalid dragon UUID or command value.");
+            } catch (Exception exception) {
+                plugin.getLogger().severe("Could not update owned dragon: " + exception.getMessage());
+                sender.sendMessage(ChatColor.RED + "Could not update the dragon. Check console.");
+            }
+            return true;
+        }
         if (args[0].equalsIgnoreCase("spawn")) {
             if (!sender.hasPermission("arkmc.admin")) {
                 sender.sendMessage(ChatColor.RED + "You do not have permission to do that.");
@@ -154,5 +213,22 @@ public final class ARKMCCommand implements CommandExecutor {
         }
         sender.sendMessage(ChatColor.RED + "Usage: /arkmc [info|reload|spawn fire [level]|nest fire|egg give <nest-uuid>]");
         return true;
+    }
+
+    private void syncLoadedDragon(DragonIdentity identity) {
+        NamespacedKey idKey = new NamespacedKey(plugin, "dragon_id");
+        NamespacedKey speciesKey = new NamespacedKey(plugin, "dragon_species");
+        for (var world : plugin.getServer().getWorlds()) {
+            for (Entity entity : world.getEntities()) {
+                if (!(entity instanceof EnderDragon dragon)) continue;
+                String rawId = dragon.getPersistentDataContainer().get(idKey, PersistentDataType.STRING);
+                String species = dragon.getPersistentDataContainer().get(speciesKey, PersistentDataType.STRING);
+                if (!identity.dragonId().toString().equals(rawId) || !identity.species().id().equals(species)) continue;
+                String display = identity.customName() == null ? "Fire Dragon" : identity.customName();
+                dragon.setCustomName(display + " [Lv. " + identity.level() + "]");
+                dragon.setCustomNameVisible(true);
+                return;
+            }
+        }
     }
 }
