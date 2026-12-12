@@ -7,7 +7,7 @@ description: Dragon survival gameplay for Paper servers.
 commands:
   arkmc:
     description: ARKMC administration and information command.
-    usage: /arkmc [info|reload|spawn fire [level]|nest fire|egg give <nest-uuid>]
+    usage: /arkmc [info|reload|spawn fire [level]|nest fire|egg give <nest-uuid>|dragon rename <uuid> <name>|dragon behavior <uuid> <mode>]
 permissions:
   arkmc.admin:
     description: Allows administration of ARKMC.
