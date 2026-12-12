@@ -149,7 +149,7 @@ public final class FireDragonEggListener implements Listener {
             if (egg.isEmpty()) return;
 
             event.setCancelled(true);
-            boolean claimed = repository.transition(egg.get().eggId(), FireDragonEggState.PLACED,
+            boolean claimed = repository.transition(egg.get().eggId(), egg.get().state(),
                     FireDragonEggState.ITEM, null, null, null, null);
             if (!claimed) {
                 event.getPlayer().sendMessage("This egg is already being moved or has changed state.");
