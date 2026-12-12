@@ -77,6 +77,11 @@ public final class FireDragonEggIncubator {
             return true;
         }
         int cx = center.getBlockX(), cy = center.getBlockY(), cz = center.getBlockZ();
+        for (int chunkX = (cx - radius) >> 4; chunkX <= (cx + radius) >> 4; chunkX++) {
+            for (int chunkZ = (cz - radius) >> 4; chunkZ <= (cz + radius) >> 4; chunkZ++) {
+                if (!world.isChunkLoaded(chunkX, chunkZ)) return false;
+            }
+        }
         int verticalRadius = Math.max(1, radius / 2);
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -verticalRadius; dy <= verticalRadius; dy++) {
