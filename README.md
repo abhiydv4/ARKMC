@@ -81,7 +81,8 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 - [x] Exactly-once death claim before loot generation; duplicate death processing suppresses extra drops.
 - [x] Wild Fire Dragon loot policy: 4–8 Fire Scales, 1–3 Fire Claws, 0–2 Burning Fangs and configurable 8% base Fire Heart chance.
 - [x] Tamed dragons drop nothing by default; loot and tamed-drop behavior are configurable.
-- [ ] Fire Dragon abilities, taming, crafting, riding and inspection.
+- [x] Fire Breath, Fireball and Ember Roar prototype activation with configured range/cooldowns and target effects; living dragon AI and live gameplay balance remain pending.
+- [ ] Taming, crafting, riding and inspection.
 - [ ] Full phase-end audit and Paper 26.2 gameplay validation.
 
 The Ender Dragon remains a temporary test placeholder with AI disabled. A scheduled monitor now warns players near a wild prototype's saved nest, with a 10-second per-player/per-nest cooldown. This is warning behavior only, not dragon movement or combat. A separate tested, Bukkit-independent threat-assessment policy now defines safe candidate filtering, warning-only decisions, nest defense, low-health retreat, and egg-critical priority. It still does not execute movement or damage. Natural spawning and automatic nest generation remain disabled. Physical nests can currently be generated manually by an admin after enabling `species.fire.nests.enabled`.
@@ -124,3 +125,8 @@ Tagged Fire Dragon prototype entities ignore fire, fire-tick, lava and hot-floor
 ## Close-range Fire Dragon nest combat prototype
 
 A scheduled controller checks wild, tagged Fire Dragon prototype entities near persisted nests. It considers players inside the nest's warning/defense zones, excludes the saved owner, requires line of sight, applies the existing threat-assessment policy and strikes only when the player is also within the configured distance of the dragon. Defaults are 5 blocks, 6 damage and a 60-tick cooldown per dragon/player pair. The controller runs on the main thread and stops/restarts with plugin lifecycle and reload. It does not pathfind, fly, pursue targets or provide full dragon AI; players must approach the stationary prototype. Trusted-player persistence and live Paper gameplay validation remain pending.
+
+
+## Fire Dragon ability prototype
+
+A scheduled controller now connects three configured abilities to wild tagged Fire Dragon prototypes guarding persisted nests. Fire Breath checks a forward cone and range, renders flame/smoke particles, deals direct damage and briefly ignites the target. Fireball launches a non-explosive SmallFireball projectile toward a visible target. Ember Roar damages and knocks back visible players in its radius with flame/smoke effects. Each ability has an independent per-dragon cooldown; ranges, damage and cooldowns are configurable. The controller only scans already-loaded world entities and runs on the main thread. It does not provide dragon navigation, pursuit or flight. The current Ender Dragon placeholder must already be facing/near the player for abilities to trigger. Fireball projectile damage follows Paper's projectile behavior and requires live server balancing. Natural spawning remains disabled.
