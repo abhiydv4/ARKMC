@@ -19,6 +19,8 @@ public final class DatabaseManager implements AutoCloseable {
         File databaseFile = new File(folder, "arkmc.db");
         connection = DriverManager.getConnection("jdbc:sqlite:" + databaseFile.getAbsolutePath());
         try (Statement statement = connection.createStatement()) {
+            // SQLite disables FK enforcement by default. Enable it before any writes on this connection.
+            statement.execute("PRAGMA foreign_keys = ON");
             statement.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS dragons (
                     dragon_id TEXT PRIMARY KEY,
