@@ -67,12 +67,12 @@ Before changing blocks, it checks:
 
 Original block states are retained until SQLite confirms the nest record. If placement or persistence fails, those states are restored. This avoids intentionally replacing player-built blocks, but it is not a substitute for integration with third-party land-claim plugins. The stored protection radius is not yet an active block-protection system.
 
-Natural spawning and automatic nest generation remain disabled. Nest protection and scanner distance integration are not implemented yet. Physical egg placement and pickup are implemented but still require live Paper validation and crash-recovery work.
+Natural spawning and automatic nest generation remain disabled. The scanner now reads the nearest saved nest distance in the candidate's world and applies the configured minimum spacing. If SQLite cannot provide that distance, the candidate is skipped. Nest protection remains metadata only. Physical egg placement and pickup are implemented but still require live Paper validation and crash-recovery work.
 
 ## Remaining nest tasks
 1. Complete pending-operation recovery for crash windows between SQLite and Bukkit inventory/block updates, then perform live Paper event validation for egg pickup/placement.
 2. Add hatchling entity creation, ownership/AI, restart validation and live Paper incubation tests.
-3. Connect the repository's nearest-distance query to spawn eligibility.
+3. Live-test nearest-nest spacing against physical nests and confirm the scanner never loads chunks to perform the lookup.
 4. Add live Paper 26.2 validation and restart/chunk-unload tests.
 
 The remainder of this document retains the Fire Dragon design targets, stats, abilities, AI, taming, loot, equipment, riding and acceptance criteria. None of those are considered implemented unless explicitly checked above and supported by tests.
