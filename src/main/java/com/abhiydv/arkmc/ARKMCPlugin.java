@@ -4,6 +4,7 @@ import com.abhiydv.arkmc.dragon.DragonRegistry;
 import com.abhiydv.arkmc.dragon.fire.FireDragonSpawnManager;
 import com.abhiydv.arkmc.dragon.fire.FireDragonEggListener;
 import com.abhiydv.arkmc.dragon.fire.FireDragonNestProtectionListener;
+import com.abhiydv.arkmc.dragon.fire.FireDragonNestDefenseMonitor;
 import com.abhiydv.arkmc.dragon.fire.FireDragonEggIncubator;
 import com.abhiydv.arkmc.dragon.fire.FireDragonSpawner;
 import com.abhiydv.arkmc.storage.DatabaseManager;
@@ -28,6 +29,7 @@ public final class ARKMCPlugin extends JavaPlugin {
     private DragonRegistry dragonRegistry;
     private FireDragonSpawnManager fireDragonSpawnManager;
     private FireDragonEggIncubator fireDragonEggIncubator;
+    private FireDragonNestDefenseMonitor fireDragonNestDefenseMonitor;
 
     @Override
     public void onEnable() {
@@ -54,6 +56,8 @@ public final class ARKMCPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskLater(this, eggListener::reconcileLoadedEggBlocks, 1L);
         fireDragonEggIncubator = new FireDragonEggIncubator(this);
         fireDragonEggIncubator.start();
+        fireDragonNestDefenseMonitor = new FireDragonNestDefenseMonitor(this, fireDragonNestRepository);
+        fireDragonNestDefenseMonitor.start();
         fireDragonHatchlingService = new FireDragonHatchlingService(this, fireDragonHatchlingRepository);
         fireDragonHatchlingService.start();
         fireDragonSpawnManager = new FireDragonSpawnManager(this, new FireDragonSpawner(this));
@@ -67,6 +71,7 @@ public final class ARKMCPlugin extends JavaPlugin {
     public void onDisable() {
         if (fireDragonSpawnManager != null) fireDragonSpawnManager.stop();
         if (fireDragonEggIncubator != null) fireDragonEggIncubator.stop();
+        if (fireDragonNestDefenseMonitor != null) fireDragonNestDefenseMonitor.stop();
         if (fireDragonHatchlingService != null) fireDragonHatchlingService.stop();
         if (databaseManager != null) databaseManager.close();
         getLogger().info("ARKMC disabled.");
@@ -84,6 +89,7 @@ public final class ARKMCPlugin extends JavaPlugin {
         dragonRegistry = DragonRegistry.fromConfig(getConfig());
         if (fireDragonSpawnManager != null) fireDragonSpawnManager.start();
         if (fireDragonEggIncubator != null) fireDragonEggIncubator.start();
+        if (fireDragonNestDefenseMonitor != null) fireDragonNestDefenseMonitor.start();
         if (fireDragonHatchlingService != null) fireDragonHatchlingService.start();
     }
 }
