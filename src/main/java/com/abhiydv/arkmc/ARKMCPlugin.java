@@ -6,6 +6,7 @@ import com.abhiydv.arkmc.dragon.fire.FireDragonSpawner;
 import com.abhiydv.arkmc.storage.DatabaseManager;
 import com.abhiydv.arkmc.storage.DragonRepository;
 import com.abhiydv.arkmc.storage.FireDragonNestRepository;
+import com.abhiydv.arkmc.storage.FireDragonEggRepository;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -16,6 +17,7 @@ public final class ARKMCPlugin extends JavaPlugin {
     private DatabaseManager databaseManager;
     private DragonRepository dragonRepository;
     private FireDragonNestRepository fireDragonNestRepository;
+    private FireDragonEggRepository fireDragonEggRepository;
     private DragonRegistry dragonRegistry;
     private FireDragonSpawnManager fireDragonSpawnManager;
 
@@ -27,6 +29,7 @@ public final class ARKMCPlugin extends JavaPlugin {
             databaseManager.open();
             dragonRepository = new DragonRepository(databaseManager.getConnection());
             fireDragonNestRepository = new FireDragonNestRepository(databaseManager.getConnection());
+            fireDragonEggRepository = new FireDragonEggRepository(databaseManager.getConnection());
             dragonRegistry = DragonRegistry.fromConfig(getConfig());
         } catch (Exception exception) {
             getLogger().log(Level.SEVERE, "Could not initialize ARKMC shared engine. Disabling plugin.", exception);
@@ -52,6 +55,7 @@ public final class ARKMCPlugin extends JavaPlugin {
     public DatabaseManager getDatabaseManager() { return databaseManager; }
     public DragonRepository getDragonRepository() { return dragonRepository; }
     public FireDragonNestRepository getFireDragonNestRepository() { return fireDragonNestRepository; }
+    public FireDragonEggRepository getFireDragonEggRepository() { return fireDragonEggRepository; }
     public DragonRegistry getDragonRegistry() { return dragonRegistry; }
 
     public void reloadARKMC() {
