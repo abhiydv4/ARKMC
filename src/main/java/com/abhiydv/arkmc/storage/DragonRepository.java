@@ -34,6 +34,7 @@ public final class DragonRepository {
                     level=excluded.level, health=excluded.health, max_health=excluded.max_health,
                     tame_state=excluded.tame_state, behaviour=excluded.behaviour,
                     updated_at=CURRENT_TIMESTAMP
+                WHERE dragons.tame_state <> 'DEAD'
                 """;
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, dragon.dragonId().toString());
