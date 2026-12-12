@@ -3,6 +3,13 @@ package com.abhiydv.arkmc.dragon.fire;
 import com.abhiydv.arkmc.ARKMCPlugin;
 import com.abhiydv.arkmc.dragon.DragonIdentity;
 import com.abhiydv.arkmc.dragon.DragonSpecies;
+import com.abhiydv.arkmc.dragon.DragonBehavior;
+import com.abhiydv.arkmc.dragon.DragonTameState;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.EnderDragon;
@@ -72,8 +79,10 @@ public final class FireDragonRuntimeController {
                         continue;
                     }
                     DragonIdentity previous = identities.get(id);
-                    if (previous == null || previous.tameState().name().equals("DEAD")) continue;
-
+                    if (previous == null || previous.tameState() == DragonTameState.DEAD) continue;
+                    if (previous.tameState() == DragonTameState.TAMED && previous.behavior() == DragonBehavior.FOLLOW && previous.ownerId() != null) {
+                        followOwnerSafely(dragon, previous.ownerId());
+                    }
                     var location = dragon.getLocation();
                     double maxHealth = dragon.getMaxHealth();
                     double health = Math.min(dragon.getHealth(), maxHealth);
@@ -101,5 +110,41 @@ public final class FireDragonRuntimeController {
                 || Math.abs(previous.z() - z) > 0.25
                 || Math.abs(previous.health() - health) > 0.01
                 || Math.abs(previous.maxHealth() - maxHealth) > 0.01;
+    }
+    /** Moves a prototype in small steps only in the owner loaded world. */
+    private void followOwnerSafely(EnderDragon dragon, UUID ownerId) {
+        Player owner = plugin.getServer().getPlayer(ownerId);
+        if (owner == null || !owner.isOnline() || owner.getWorld() != dragon.getWorld()) return;
+        Location current = dragon.getLocation();
+        Location ownerLocation = owner.getLocation();
+        double distanceSquared = current.distanceSquared(ownerLocation);
+        if (distanceSquared < 36.0 || distanceSquared > 4096.0) return;
+        Vector direction = ownerLocation.toVector().subtract(current.toVector());
+        direction.setY(0);
+        if (direction.lengthSquared() < 0.0001) return;
+        direction.normalize().multiply(1.25);
+        Location destination = current.clone().add(direction);
+        destination.setYaw(current.getYaw());
+        destination.setPitch(current.getPitch());
+        if (isSafeLoadedDestination(destination)) dragon.teleport(destination);
+    }
+
+    private boolean isSafeLoadedDestination(Location destination) {
+        World world = destination.getWorld();
+        if (world == null || !world.getWorldBorder().isInside(destination)) return false;
+        int chunkX = destination.getBlockX() >> 4;
+        int chunkZ = destination.getBlockZ() >> 4;
+        if (!world.isChunkLoaded(chunkX, chunkZ)) return false;
+        int x = destination.getBlockX(), y = destination.getBlockY(), z = destination.getBlockZ();
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = 0; dy <= 2; dy++) {
+            Block block = world.getBlockAt(x + dx, y + dy, z + dz);
+            if (!block.isPassable() || block.isLiquid()) return false;
+            Material type = block.getType();
+            if (type == Material.FIRE || type == Material.SOUL_FIRE || type == Material.CACTUS
+                    || type == Material.MAGMA_BLOCK || type == Material.CAMPFIRE
+                    || type == Material.SOUL_CAMPFIRE || type == Material.POWDER_SNOW) return false;
+        }
+        Block floor = world.getBlockAt(x, y - 1, z);
+        return floor.getType().isSolid() && !floor.isLiquid();
     }
 }
