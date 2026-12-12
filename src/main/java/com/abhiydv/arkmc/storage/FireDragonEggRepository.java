@@ -164,6 +164,7 @@ public final class FireDragonEggRepository {
         return (expected == FireDragonEggState.IN_NEST && target == FireDragonEggState.ITEM)
                 || (expected == FireDragonEggState.ITEM && target == FireDragonEggState.PLACED)
                 || (expected == FireDragonEggState.PLACED && target == FireDragonEggState.ITEM)
+                || (expected == FireDragonEggState.INCUBATING && target == FireDragonEggState.ITEM)
                 || (expected == FireDragonEggState.PLACED && target == FireDragonEggState.INCUBATING)
                 || (expected == FireDragonEggState.INCUBATING && target == FireDragonEggState.HATCHED)
                 || ((expected == FireDragonEggState.IN_NEST || expected == FireDragonEggState.ITEM
