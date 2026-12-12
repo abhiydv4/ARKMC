@@ -68,13 +68,15 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 - [ ] Final living dragon hatchling model, movement/AI, ownership, and live Paper restart validation.
 - [x] Connect the natural spawn scanner to SQLite's nearest-nest query; a database error skips the candidate instead of bypassing spacing.
 - [x] Enforce saved nest protection radius for block breaking/placing, explosions and piston movement; admin bypass and fail-closed database errors.
-- [x] Add and unit-test the Fire Dragon nest-defense response policy: ignore beyond 24 blocks, warn within 24, defend within 12, and treat intruders within 5 blocks as an immediate egg threat. This is decision logic only; live dragon AI and player targeting are not yet connected.
+- [x] Add and unit-test the Fire Dragon nest-defense response policy: ignore beyond 24 blocks, warn within 24, defend within 12, and treat intruders within 5 blocks as an immediate egg threat.
+- [x] Connect the policy to a scheduled player-proximity monitor: it detects wild Fire Dragon prototypes near saved nests and sends escalating, cooldown-limited territory warnings to nearby players.
+- [ ] Connect defense responses to actual dragon movement, targeting and combat. The current Ender Dragon placeholder intentionally has AI disabled, so the monitor does not make it attack.
 - [ ] Final Fire Dragon entity/model and vanilla-client validation.
-- [ ] Connect the tested nest-defense policy to a real Fire Dragon AI/entity adapter.
+- [ ] Connect defense responses to a real Fire Dragon AI/entity adapter with safe owner/trusted-player exclusions.
 - [ ] Fire Dragon abilities, taming, loot, crafting, riding and inspection.
 - [ ] Full phase-end audit and Paper 26.2 gameplay validation.
 
-The Ender Dragon remains a temporary test placeholder. Natural spawning and automatic nest generation remain disabled. Physical nests can currently be generated manually by an admin after enabling `species.fire.nests.enabled`.
+The Ender Dragon remains a temporary test placeholder with AI disabled. A scheduled monitor now warns players near a wild prototype's saved nest, with a 10-second per-player/per-nest cooldown. This is warning behavior only, not dragon movement or combat. Natural spawning and automatic nest generation remain disabled. Physical nests can currently be generated manually by an admin after enabling `species.fire.nests.enabled`.
 
 ## Fire Dragon nest persistence and physical generation
 - SQLite schema version 4 stores nest UUID, world UUID, center coordinates, protection radius, optional egg UUID and creation time, plus a unique Fire Dragon egg row per nest with lifecycle state and incubation progress.
