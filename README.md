@@ -68,8 +68,10 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 - [ ] Final living dragon hatchling model, movement/AI, ownership, and live Paper restart validation.
 - [x] Connect the natural spawn scanner to SQLite's nearest-nest query; a database error skips the candidate instead of bypassing spacing.
 - [x] Enforce saved nest protection radius for block breaking/placing, explosions and piston movement; admin bypass and fail-closed database errors.
+- [x] Add and unit-test the Fire Dragon nest-defense response policy: ignore beyond 24 blocks, warn within 24, defend within 12, and treat intruders within 5 blocks as an immediate egg threat. This is decision logic only; live dragon AI and player targeting are not yet connected.
 - [ ] Final Fire Dragon entity/model and vanilla-client validation.
-- [ ] Fire Dragon AI, abilities, taming, loot, crafting, riding and inspection.
+- [ ] Connect the tested nest-defense policy to a real Fire Dragon AI/entity adapter.
+- [ ] Fire Dragon abilities, taming, loot, crafting, riding and inspection.
 - [ ] Full phase-end audit and Paper 26.2 gameplay validation.
 
 The Ender Dragon remains a temporary test placeholder. Natural spawning and automatic nest generation remain disabled. Physical nests can currently be generated manually by an admin after enabling `species.fire.nests.enabled`.
