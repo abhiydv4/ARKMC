@@ -27,7 +27,7 @@ species:
       stamina: 100.0
       torpor: 100.0
     spawning:
-      # Both switches remain off until the final entity and nest lifecycle are ready.
+      # Keep disabled until real nest placement and the final dragon entity are ready.
       enabled: false
       nest-system-ready: false
       allowed-biomes:
@@ -43,6 +43,12 @@ species:
       min-nest-distance: 256.0
       day-chance: 0.03428571428571429
       night-chance: 0.08
+    nests:
+      enabled: false
+      max-per-world: 8
+      min-spacing-blocks: 256.0
+      protection-radius-blocks: 24.0
+      egg-count: 1
   ice: { display-name: "Ice Dragon" }
   shadow: { display-name: "Shadow Dragon" }
   poison: { display-name: "Poison Dragon" }
