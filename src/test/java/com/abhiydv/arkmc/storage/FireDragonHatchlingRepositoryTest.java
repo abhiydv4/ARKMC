@@ -18,7 +18,8 @@ class FireDragonHatchlingRepositoryTest {
                     CREATE TABLE fire_dragon_eggs (
                         egg_id TEXT PRIMARY KEY, nest_id TEXT NOT NULL, world_uuid TEXT,
                         x REAL, y REAL, z REAL, state TEXT NOT NULL,
-                        incubation_progress REAL NOT NULL DEFAULT 0.0
+                        incubation_progress REAL NOT NULL DEFAULT 0.0,
+                        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
                     )
                     """);
             statement.executeUpdate("""
