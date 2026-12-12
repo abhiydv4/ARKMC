@@ -93,8 +93,17 @@ public final class DatabaseManager implements AutoCloseable {
                 """);
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_fire_hatchlings_state ON fire_dragon_hatchlings(state)");
             statement.executeUpdate("INSERT OR IGNORE INTO arkmc_schema(version) VALUES (4)");
+            statement.executeUpdate("""
+                CREATE TABLE IF NOT EXISTS fire_dragon_taming (
+                    dragon_id TEXT PRIMARY KEY,
+                    torpor REAL NOT NULL CHECK(torpor >= 0.0),
+                    taming_progress REAL NOT NULL CHECK(taming_progress >= 0.0 AND taming_progress <= 1.0),
+                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+                """);
+            statement.executeUpdate("INSERT OR IGNORE INTO arkmc_schema(version) VALUES (5)");
         }
-        plugin.getLogger().info("SQLite database initialized (schema version 4).");
+        plugin.getLogger().info("SQLite database initialized (schema version 5).");
     }
 
     public Connection getConnection() {
