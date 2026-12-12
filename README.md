@@ -54,7 +54,10 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 - [x] Admin test command `/arkmc egg give <nest-uuid>` issues a nest's one persisted egg.
 - [x] Right-click placement into a Dragon Egg block and tracked-block pickup with database compare-and-set.
 - [x] Exact world/block-coordinate lookup and vanilla egg-teleport prevention.
-- [ ] Crash-safe inventory/world reconciliation, explosion handling and live Paper event validation.
+- [x] Explosion handling claims egg destruction in SQLite before allowing the explosion to remove the tracked block; storage failures preserve the egg block.
+- [x] Startup reconciliation checks tracked eggs only in already-loaded chunks and marks missing placed eggs DESTROYED without force-loading chunks.
+- [x] Repository tests cover recovery listing and one-time destruction claims.
+- [ ] Full crash-safe inventory/world reconciliation, pending-operation recovery and live Paper event validation.
 - [ ] Real-time incubation, temperature rules and hatchling creation.
 - [ ] Connect real nest-distance lookup to the natural spawn scanner.
 - [ ] Final Fire Dragon entity/model and vanilla-client validation.
@@ -71,7 +74,7 @@ The Ender Dragon remains a temporary test placeholder. Natural spawning and auto
 - Original block states are retained in memory. If placement or SQLite persistence fails, the generator restores the original blocks.
 - Admin test command: `/arkmc nest fire`. Enable `species.fire.nests.enabled: true` before use. The command is intentionally not an automatic world-generation feature. Issue the nest's unique egg with `/arkmc egg give <nest-uuid>`; right-click a block to place it, then break the tracked egg block to collect it.
 - This does not integrate third-party claim plugins. The conservative natural-block check is a basic no-overwrite safeguard, not a claim-protection guarantee. Nest protection radius is metadata only until protection events are implemented.
-- A PDC-tagged physical egg item, admin issuance command, placement/pickup event handling and exact-location lookup are implemented. SQLite compare-and-set transitions make duplicate copies of an item unable to create multiple active eggs. Full crash-safe reconciliation, explosion handling, real-time incubation and hatchling entity are still pending. The scanner still does not use the repository's nearest-nest query.
+- A PDC-tagged physical egg item, admin issuance command, placement/pickup event handling and exact-location lookup are implemented. SQLite compare-and-set transitions make duplicate copies of an item unable to create multiple active eggs. Loaded-chunk missing-block reconciliation and explosion destruction handling are implemented. Full crash-safe inventory/world reconciliation is still pending because a process crash between a database transition and a Bukkit inventory/block mutation can leave an egg needing administrative recovery. Real-time incubation and hatchling entity are also pending. The scanner still does not use the repository's nearest-nest query.
 
 ## Current Phase 1 checkpoint count
 - 12 checkpoints are defined for each species phase.
