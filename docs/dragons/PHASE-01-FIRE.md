@@ -43,9 +43,10 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 - [x] Loaded-chunk-only retry and tagged-entity scan to avoid duplicate spawning after a crash between spawn and database completion.
 - [x] Repository tests for exactly-once egg consumption, rejection of incomplete eggs and one-time SPAWNED transition.
 - [ ] Final living hatchling model, movement/AI, ownership and live Paper restart validation.
-- [ ] Connect real nest-distance query to spawn scanner.
+- [x] Connect real nest-distance query to spawn scanner.
 - [ ] Replace Ender Dragon placeholder with final Fire Dragon entity/model.
 - [ ] Live Paper 26.2 spawn/nest validation.
+- [x] Add active nest-radius protection for block break/place, explosions and piston movement, with admin bypass and fail-closed database errors.
 - [ ] AI, combat abilities, incubation/hatching, taming, loot, crafting, riding and inspection.
 
 ## Egg identity and persistence implementation
@@ -65,9 +66,9 @@ Before changing blocks, it checks:
 4. The footprint has no more than two blocks of surface-height variation.
 5. The per-world nest cap and configured minimum spacing are respected.
 
-Original block states are retained until SQLite confirms the nest record. If placement or persistence fails, those states are restored. This avoids intentionally replacing player-built blocks, but it is not a substitute for integration with third-party land-claim plugins. The stored protection radius is not yet an active block-protection system.
+Original block states are retained until SQLite confirms the nest record. If placement or persistence fails, those states are restored. This avoids intentionally replacing player-built blocks, but it is not a substitute for integration with third-party land-claim plugins. The stored protection radius is enforced by a listener for block breaking/placing, block and entity explosions, and piston extension/retraction. `arkmc.admin` bypasses protection. If the SQLite lookup fails, the event is blocked rather than allowing damage. The listener currently queries the nest repository for each event; consider a cache if nest counts grow substantially.
 
-Natural spawning and automatic nest generation remain disabled. The scanner now reads the nearest saved nest distance in the candidate's world and applies the configured minimum spacing. If SQLite cannot provide that distance, the candidate is skipped. Nest protection remains metadata only. Physical egg placement and pickup are implemented but still require live Paper validation and crash-recovery work.
+Natural spawning and automatic nest generation remain disabled. The scanner now reads the nearest saved nest distance in the candidate's world and applies the configured minimum spacing. If SQLite cannot provide that distance, the candidate is skipped. Nest protection is active for block edits, explosions and piston movement. It still needs live Paper event validation. Physical egg placement and pickup are implemented but still require live Paper validation and crash-recovery work.
 
 ## Remaining nest tasks
 1. Complete pending-operation recovery for crash windows between SQLite and Bukkit inventory/block updates, then perform live Paper event validation for egg pickup/placement.
