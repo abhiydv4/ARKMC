@@ -94,13 +94,13 @@ public final class FireDragonTamingController implements Listener {
             if (identity == null || identity.tameState() != DragonTameState.UNCONSCIOUS) return;
             event.setCancelled(true);
             var held = event.getPlayer().getInventory().getItemInMainHand();
-            Material requiredFood;
+            Material requiredFoodItem;
             try {
-                requiredFood = Material.valueOf(plugin.getConfig().getString("species.fire.taming.food-material", "COOKED_BEEF"));
+                requiredFoodItem = Material.valueOf(plugin.getConfig().getString("species.fire.taming.food-material", "COOKED_BEEF"));
             } catch (IllegalArgumentException exception) {
-                requiredFood = Material.COOKED_BEEF;
+                requiredFoodItem = Material.COOKED_BEEF;
             }
-            if (held.getType() != requiredFood || held.getAmount() <= 0) return;
+            if (held.getType() != requiredFoodItem || held.getAmount() <= 0) return;
             FireDragonTamingRepository.Progress progress = progressRepository.find(id);
             if (progress == null || progress.torpor() <= 0.0) return;
             double foodValue = plugin.getConfig().getDouble("species.fire.taming.food-value-per-item", 1.0);
