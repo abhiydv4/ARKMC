@@ -1,9 +1,12 @@
 package com.abhiydv.arkmc;
 
+import com.abhiydv.arkmc.dragon.DragonIdentity;
+import com.abhiydv.arkmc.dragon.fire.FireDragonSpawner;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 public final class ARKMCCommand implements CommandExecutor {
     private final ARKMCPlugin plugin;
@@ -27,7 +30,42 @@ public final class ARKMCCommand implements CommandExecutor {
             sender.sendMessage(ChatColor.GREEN + "ARKMC configuration reloaded.");
             return true;
         }
-        sender.sendMessage(ChatColor.RED + "Usage: /arkmc [info|reload]");
+        if (args[0].equalsIgnoreCase("spawn")) {
+            if (!sender.hasPermission("arkmc.admin")) {
+                sender.sendMessage(ChatColor.RED + "You do not have permission to do that.");
+                return true;
+            }
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(ChatColor.RED + "Only an in-game player can use this test spawn command.");
+                return true;
+            }
+            if (args.length < 2 || !args[1].equalsIgnoreCase("fire") || args.length > 3) {
+                sender.sendMessage(ChatColor.RED + "Usage: /arkmc spawn fire [level]");
+                return true;
+            }
+            int level = 1;
+            if (args.length == 3) {
+                try {
+                    level = Integer.parseInt(args[2]);
+                } catch (NumberFormatException exception) {
+                    sender.sendMessage(ChatColor.RED + "Level must be a number from 1 to 50.");
+                    return true;
+                }
+            }
+            try {
+                DragonIdentity dragon = new FireDragonSpawner(plugin)
+                        .spawnPrototype(player.getLocation().clone().add(0, 3, 0), level);
+                sender.sendMessage(ChatColor.GREEN + "Spawned Fire Dragon prototype " + dragon.dragonId()
+                        + " at level " + level + ". This uses the vanilla Ender Dragon placeholder.");
+            } catch (IllegalArgumentException exception) {
+                sender.sendMessage(ChatColor.RED + exception.getMessage());
+            } catch (Exception exception) {
+                plugin.getLogger().severe("Could not spawn Fire Dragon prototype: " + exception.getMessage());
+                sender.sendMessage(ChatColor.RED + "Spawn failed. Check the server console.");
+            }
+            return true;
+        }
+        sender.sendMessage(ChatColor.RED + "Usage: /arkmc [info|reload|spawn fire [level]]");
         return true;
     }
 }
