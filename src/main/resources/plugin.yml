@@ -1,0 +1,15 @@
+name: ARKMC
+version: '${version}'
+main: com.abhiydv.arkmc.ARKMCPlugin
+api-version: '26.2'
+authors: [Abhishek]
+description: Dragon survival gameplay for Paper servers.
+commands:
+  arkmc:
+    description: ARKMC administration and information command.
+    usage: /arkmc [info|reload]
+    permission: arkmc.admin
+permissions:
+  arkmc.admin:
+    description: Allows administration of ARKMC.
+    default: op
