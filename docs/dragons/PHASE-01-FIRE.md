@@ -30,7 +30,10 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 - [x] Admin test issuance command `/arkmc egg give <nest-uuid>` with one-egg-per-nest state claim.
 - [x] Right-click placement and tracked block pickup with SQLite compare-and-set transitions.
 - [x] Exact world/block location lookup and vanilla egg teleport suppression.
-- [ ] Crash-safe world/inventory reconciliation, explosion handling and live Paper event tests.
+- [x] Explosion events atomically claim tracked egg destruction; on storage failure the egg is removed from the explosion block list and preserved.
+- [x] Startup reconciliation checks only already-loaded chunks and marks missing placed eggs DESTROYED without force-loading chunks.
+- [x] Repository test covers recovery listing and one-time destruction claims.
+- [ ] Full crash-safe inventory/world reconciliation, pending-operation recovery and live Paper event tests.
 - [ ] Real-time incubation, temperature rules and hatchling creation.
 - [ ] Connect real nest-distance query to spawn scanner.
 - [ ] Replace Ender Dragon placeholder with final Fire Dragon entity/model.
@@ -41,7 +44,7 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 
 `FireDragonEgg` and `FireDragonEggState` define a stable egg UUID and explicit lifecycle states: `IN_NEST`, `ITEM`, `PLACED`, `INCUBATING`, `HATCHED` and `DESTROYED`. SQLite schema v3 stores one unique egg row per nest. `createForNest` inserts the egg and updates the nest's `egg_id` in one transaction, so a nest cannot create a second egg. Lifecycle transitions use a state-checked update, preventing repeated pickup or hatch claims. Incubation progress is range-checked and monotonic.
 
-A physical item is now represented by a vanilla Dragon Egg item carrying a unique UUID in its PersistentDataContainer. Admins can issue the nest's one egg with `/arkmc egg give <nest-uuid>`. Right-clicking a block places a Dragon Egg block after the database claims the ITEM -> PLACED transition; breaking a tracked block claims PLACED -> ITEM before dropping the UUID-tagged item. Duplicate item copies cannot independently claim the same transition, and tracked egg blocks do not use vanilla teleport behavior. Real-time incubation, temperature validation, hatchling creation, explosion handling and crash-recovery reconciliation remain pending. Natural spawning remains disabled.
+A physical item is now represented by a vanilla Dragon Egg item carrying a unique UUID in its PersistentDataContainer. Admins can issue the nest's one egg with `/arkmc egg give <nest-uuid>`. Right-clicking a block places a Dragon Egg block after the database claims the ITEM -> PLACED transition; breaking a tracked block claims PLACED -> ITEM before dropping the UUID-tagged item. Duplicate item copies cannot independently claim the same transition, and tracked egg blocks do not use vanilla teleport behavior. Explosion destruction handling and loaded-chunk missing-block reconciliation are implemented. Full crash-safe inventory/world reconciliation remains incomplete: a hard process crash between a database transition and the corresponding Bukkit block/inventory mutation can still require manual recovery. Real-time incubation, temperature validation and hatchling creation also remain pending. Natural spawning remains disabled.
 
 ## Nest generation implementation
 
@@ -59,7 +62,7 @@ Original block states are retained until SQLite confirms the nest record. If pla
 Natural spawning and automatic nest generation remain disabled. Nest protection and scanner distance integration are not implemented yet. Physical egg placement and pickup are implemented but still require live Paper validation and crash-recovery work.
 
 ## Remaining nest tasks
-1. Add crash-safe inventory/world reconciliation, explosion handling and live Paper event validation for egg pickup/placement.
+1. Complete pending-operation recovery for crash windows between SQLite and Bukkit inventory/block updates, then perform live Paper event validation for egg pickup/placement.
 2. Add real-time incubation, temperature validation, hatchling creation and restart recovery.
 3. Connect the repository's nearest-distance query to spawn eligibility.
 4. Add live Paper 26.2 validation and restart/chunk-unload tests.
