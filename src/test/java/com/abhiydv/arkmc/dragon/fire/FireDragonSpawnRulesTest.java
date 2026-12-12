@@ -54,6 +54,11 @@ class FireDragonSpawnRulesTest {
                 FireDragonSpawnRules.evaluate(nestClose, settings(), 0.0).rejection());
     }
 
+    @Test void allowsSpawnAtExactMinimumNestDistance() {
+        var boundary = new FireDragonSpawnRules.Candidate("badlands", 0, 0, 64, 256.0, true, true);
+        assertTrue(FireDragonSpawnRules.evaluate(boundary, settings(), 0.0).allowed());
+    }
+
     @Test void appliesLowerDayChanceAndNightChance() {
         var day = new FireDragonSpawnRules.Candidate("badlands", 0, 0, 64, 300, true, false);
         assertTrue(FireDragonSpawnRules.evaluate(day, settings(), 0.03).allowed());
