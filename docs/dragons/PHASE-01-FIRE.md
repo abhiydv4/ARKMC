@@ -47,7 +47,9 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 - [ ] Replace Ender Dragon placeholder with final Fire Dragon entity/model.
 - [ ] Live Paper 26.2 spawn/nest validation.
 - [x] Add active nest-radius protection for block break/place, explosions and piston movement, with admin bypass and fail-closed database errors.
-- [ ] AI, combat abilities, incubation/hatching, taming, loot, crafting, riding and inspection.
+- [x] Add pure nest-defense decision policy and boundary tests: IGNORE outside 24 blocks, WARN within 24, DEFEND within 12, and EGG_CRITICAL within 5 blocks.
+- [ ] Connect nest-defense decisions to a real Fire Dragon AI/entity and player-targeting system; the current Ender Dragon placeholder intentionally has AI disabled.
+- [ ] Connect nest-defense policy to living dragon AI, then implement combat abilities, taming, loot, crafting, riding and inspection.
 
 ## Egg identity and persistence implementation
 
