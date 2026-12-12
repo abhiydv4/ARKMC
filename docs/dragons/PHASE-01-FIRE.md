@@ -23,7 +23,7 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 - [x] Generator saves the nest record after block placement and restores original block states if placement or persistence fails.
 - [x] Blueprint and natural-surface policy unit tests.
 - [x] FireDragonEgg identity and lifecycle state model.
-- [x] SQLite schema v3 with one egg per nest, unique egg UUID, state and incubation progress.
+- [x] SQLite schema v4 with one egg per nest, unique egg UUID, state and incubation progress; schema v4 adds durable hatchling spawn requests.
 - [x] Transactional egg creation linked to nest and compare-and-set lifecycle transitions.
 - [x] Repository tests for duplicate creation/pickup, state transitions, progress monotonicity and one-time hatch claim.
 - [x] PDC-tagged Fire Dragon Egg item with stable UUID identity.
@@ -38,7 +38,11 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 - [x] Nether environment is naturally warm; other worlds require a nearby magma, lava, fire or campfire heat source.
 - [x] Cold conditions pause progress without resetting it; progress is persisted in SQLite.
 - [x] Configurable duration (default 20 minutes of warm time) and heat radius.
-- [ ] Hatchling entity creation, ownership/AI and live Paper validation.
+- [x] Transactional hatch claim consumes a fully incubated egg once and inserts a PENDING hatchling outbox record in SQLite.
+- [x] Small ArmorStand + Dragon Head visual hatchling prototype with stable PDC hatchling UUID.
+- [x] Loaded-chunk-only retry and tagged-entity scan to avoid duplicate spawning after a crash between spawn and database completion.
+- [x] Repository tests for exactly-once egg consumption, rejection of incomplete eggs and one-time SPAWNED transition.
+- [ ] Final living hatchling model, movement/AI, ownership and live Paper restart validation.
 - [ ] Connect real nest-distance query to spawn scanner.
 - [ ] Replace Ender Dragon placeholder with final Fire Dragon entity/model.
 - [ ] Live Paper 26.2 spawn/nest validation.
@@ -48,7 +52,7 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 
 `FireDragonEgg` and `FireDragonEggState` define a stable egg UUID and explicit lifecycle states: `IN_NEST`, `ITEM`, `PLACED`, `INCUBATING`, `HATCHED` and `DESTROYED`. SQLite schema v3 stores one unique egg row per nest. `createForNest` inserts the egg and updates the nest's `egg_id` in one transaction, so a nest cannot create a second egg. Lifecycle transitions use a state-checked update, preventing repeated pickup or hatch claims. Incubation progress is range-checked and monotonic.
 
-A physical item is now represented by a vanilla Dragon Egg item carrying a unique UUID in its PersistentDataContainer. Admins can issue the nest's one egg with `/arkmc egg give <nest-uuid>`. Right-clicking a block places a Dragon Egg block after the database claims the ITEM -> PLACED transition; breaking a tracked block claims PLACED -> ITEM before dropping the UUID-tagged item. Duplicate item copies cannot independently claim the same transition, and tracked egg blocks do not use vanilla teleport behavior. Explosion destruction handling and loaded-chunk missing-block reconciliation are implemented. Full crash-safe inventory/world reconciliation remains incomplete: a hard process crash between a database transition and the corresponding Bukkit block/inventory mutation can still require manual recovery. Real-time incubation is implemented. The Nether is naturally warm; other environments require a nearby magma block, lava, fire, soul fire or campfire within the configured radius. Cold conditions pause progress without resetting it. The default duration is 20 minutes of accumulated warm time, and progress is persisted in SQLite. Incubating eggs remain collectible and retain progress when relocated. At 100%, the egg is logged as ready for the separate hatchling stage. Hatchling entity creation and live Paper validation remain pending. Natural spawning remains disabled.
+A physical item is now represented by a vanilla Dragon Egg item carrying a unique UUID in its PersistentDataContainer. Admins can issue the nest's one egg with `/arkmc egg give <nest-uuid>`. Right-clicking a block places a Dragon Egg block after the database claims the ITEM -> PLACED transition; breaking a tracked block claims PLACED -> ITEM before dropping the UUID-tagged item. Duplicate item copies cannot independently claim the same transition, and tracked egg blocks do not use vanilla teleport behavior. Explosion destruction handling and loaded-chunk missing-block reconciliation are implemented. Full crash-safe inventory/world reconciliation remains incomplete: a hard process crash between a database transition and the corresponding Bukkit block/inventory mutation can still require manual recovery. Real-time incubation is implemented. The Nether is naturally warm; other environments require a nearby magma block, lava, fire, soul fire or campfire within the configured radius. Cold conditions pause progress without resetting it. The default duration is 20 minutes of accumulated warm time, and progress is persisted in SQLite. Incubating eggs remain collectible and retain progress when relocated. At 100%, the hatchling service atomically changes the egg from INCUBATING to HATCHED and inserts a PENDING hatchling record in the same SQLite transaction. It then creates a small ArmorStand wearing a Dragon Head, tagged with the stable hatchling UUID and named `Fire Dragon Hatchling (prototype)`. The service retries PENDING records only when their target chunk is already loaded. Before spawning, it scans that chunk for the UUID tag, so a crash after entity creation but before the database update does not create a duplicate when the chunk is loaded again. Once found or created, the egg block is removed and the record becomes SPAWNED. This is a visual placeholder, not a living dragon: movement, AI, ownership, final model and live Paper validation remain pending. Natural spawning remains disabled.
 
 ## Nest generation implementation
 
