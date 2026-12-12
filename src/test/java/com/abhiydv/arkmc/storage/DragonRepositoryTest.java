@@ -64,6 +64,10 @@ class DragonRepositoryTest {
 
             assertTrue(repository.claimDeathAndDrops(id));
             assertFalse(repository.claimDeathAndDrops(id));
+            // A delayed save from an old entity snapshot must never revive a dead record.
+            repository.save(new DragonIdentity(id, DragonSpecies.FIRE, UUID.randomUUID(),
+                    0, 64, 0, null, null, 1, 180, 180,
+                    DragonTameState.WILD, DragonBehavior.HOSTILE));
             assertTrue(repository.findActive().isEmpty());
         }
     }
