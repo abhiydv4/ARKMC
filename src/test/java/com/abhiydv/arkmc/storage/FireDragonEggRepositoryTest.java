@@ -129,6 +129,32 @@ class FireDragonEggRepositoryTest {
     }
 
     @Test
+    void incubatingEggCanBeCollectedAndKeepsItsProgressWhenReplaced() throws Exception {
+        try (Connection connection = createDatabase()) {
+            FireDragonEggRepository repository = new FireDragonEggRepository(connection);
+            UUID nestId = insertNest(connection);
+            UUID eggId = UUID.randomUUID();
+            UUID worldId = UUID.randomUUID();
+            assertTrue(repository.createForNest(nestId, eggId));
+            assertTrue(repository.transition(eggId, FireDragonEggState.IN_NEST,
+                    FireDragonEggState.ITEM, null, null, null, null));
+            assertTrue(repository.transition(eggId, FireDragonEggState.ITEM,
+                    FireDragonEggState.PLACED, worldId, 2.0, 65.0, 2.0));
+            assertTrue(repository.transition(eggId, FireDragonEggState.PLACED,
+                    FireDragonEggState.INCUBATING, worldId, 2.0, 65.0, 2.0));
+            assertTrue(repository.updateIncubationProgress(eggId, 0.35));
+
+            assertTrue(repository.transition(eggId, FireDragonEggState.INCUBATING,
+                    FireDragonEggState.ITEM, null, null, null, null));
+            assertTrue(repository.transition(eggId, FireDragonEggState.ITEM,
+                    FireDragonEggState.PLACED, worldId, 8.0, 65.0, 8.0));
+            FireDragonEgg resumed = repository.find(eggId).orElseThrow();
+            assertEquals(FireDragonEggState.PLACED, resumed.state());
+            assertEquals(0.35, resumed.incubationProgress(), 0.000001);
+        }
+    }
+
+    @Test
     void findsPlacedEggByExactBlockAndStopsFindingAfterPickup() throws Exception {
         try (Connection connection = createDatabase()) {
             FireDragonEggRepository repository = new FireDragonEggRepository(connection);
