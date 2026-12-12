@@ -26,7 +26,11 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 - [x] SQLite schema v3 with one egg per nest, unique egg UUID, state and incubation progress.
 - [x] Transactional egg creation linked to nest and compare-and-set lifecycle transitions.
 - [x] Repository tests for duplicate creation/pickup, state transitions, progress monotonicity and one-time hatch claim.
-- [ ] Physical egg item/block, inventory event integration and event-level anti-duplication.
+- [x] PDC-tagged Fire Dragon Egg item with stable UUID identity.
+- [x] Admin test issuance command `/arkmc egg give <nest-uuid>` with one-egg-per-nest state claim.
+- [x] Right-click placement and tracked block pickup with SQLite compare-and-set transitions.
+- [x] Exact world/block location lookup and vanilla egg teleport suppression.
+- [ ] Crash-safe world/inventory reconciliation, explosion handling and live Paper event tests.
 - [ ] Real-time incubation, temperature rules and hatchling creation.
 - [ ] Connect real nest-distance query to spawn scanner.
 - [ ] Replace Ender Dragon placeholder with final Fire Dragon entity/model.
@@ -37,7 +41,7 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 
 `FireDragonEgg` and `FireDragonEggState` define a stable egg UUID and explicit lifecycle states: `IN_NEST`, `ITEM`, `PLACED`, `INCUBATING`, `HATCHED` and `DESTROYED`. SQLite schema v3 stores one unique egg row per nest. `createForNest` inserts the egg and updates the nest's `egg_id` in one transaction, so a nest cannot create a second egg. Lifecycle transitions use a state-checked update, preventing repeated pickup or hatch claims. Incubation progress is range-checked and monotonic.
 
-This is the persistence foundation only. There is not yet a Bukkit item/block representation, inventory event handling, real-time incubation task, temperature validation or hatchling entity. Those are still required before eggs are playable. Natural spawning remains disabled.
+A physical item is now represented by a vanilla Dragon Egg item carrying a unique UUID in its PersistentDataContainer. Admins can issue the nest's one egg with `/arkmc egg give <nest-uuid>`. Right-clicking a block places a Dragon Egg block after the database claims the ITEM -> PLACED transition; breaking a tracked block claims PLACED -> ITEM before dropping the UUID-tagged item. Duplicate item copies cannot independently claim the same transition, and tracked egg blocks do not use vanilla teleport behavior. Real-time incubation, temperature validation, hatchling creation, explosion handling and crash-recovery reconciliation remain pending. Natural spawning remains disabled.
 
 ## Nest generation implementation
 
@@ -52,10 +56,10 @@ Before changing blocks, it checks:
 
 Original block states are retained until SQLite confirms the nest record. If placement or persistence fails, those states are restored. This avoids intentionally replacing player-built blocks, but it is not a substitute for integration with third-party land-claim plugins. The stored protection radius is not yet an active block-protection system.
 
-Natural spawning and automatic nest generation remain disabled. Eggs, egg interaction, nest protection and scanner distance integration are not implemented yet.
+Natural spawning and automatic nest generation remain disabled. Nest protection and scanner distance integration are not implemented yet. Physical egg placement and pickup are implemented but still require live Paper validation and crash-recovery work.
 
 ## Remaining nest tasks
-1. Add a physical egg item/block with PDC identity and inventory-safe pickup/placement event handling.
+1. Add crash-safe inventory/world reconciliation, explosion handling and live Paper event validation for egg pickup/placement.
 2. Add real-time incubation, temperature validation, hatchling creation and restart recovery.
 3. Connect the repository's nearest-distance query to spawn eligibility.
 4. Add live Paper 26.2 validation and restart/chunk-unload tests.
