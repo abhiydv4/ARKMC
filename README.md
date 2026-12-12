@@ -74,7 +74,7 @@ Paper API is declared as `compileOnly` for the plugin runtime and separately as 
 
 ### Latest CI verification
 
-- Run `48983176018` completed successfully: Java 25 setup, Gradle setup, compilation, all tests and plugin JAR upload passed.
+- Run `48983553512` completed successfully: Java 25 setup, Gradle setup, compilation, all tests and plugin JAR upload passed.
 - The preceding dependency-classpath failure was corrected by keeping Paper API as `compileOnly` and adding it separately as `testImplementation`.
 
 The GitHub Actions workflow runs the Java 25 build and tests, then uploads the plugin JAR as an artifact.
