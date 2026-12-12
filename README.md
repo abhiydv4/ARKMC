@@ -43,24 +43,27 @@ Each phase follows 12 checkpoints: design, entity/AI, stats/combat, abilities, e
 - [x] Transactional minimum-spacing check during nest insertion.
 - [x] Nest lookup, list, nearest-distance, per-world count and delete operations.
 - [x] Nest persistence, spacing, world-isolation, deletion and validation tests.
-- [ ] Physical nest structure generation and safe placement.
+- [x] Deterministic 5x5 scorched-stone nest blueprint and natural-terrain placement policy.
+- [x] Physical nest generator with loaded-chunk, world-border, terrain, spacing and per-world-limit checks.
+- [x] SQLite save after placement with original-block rollback on failure.
+- [x] Blueprint and natural-surface policy tests.
 - [ ] Unique egg creation, storage, pickup and anti-duplication.
 - [ ] Connect real nest-distance lookup to the natural spawn scanner.
 - [ ] Final Fire Dragon entity/model and vanilla-client validation.
 - [ ] Fire Dragon AI, abilities, taming, loot, crafting, riding and inspection.
 - [ ] Full phase-end audit and Paper 26.2 gameplay validation.
 
-The Ender Dragon remains a temporary test placeholder. Natural spawning is disabled. Nest records can be stored, but physical nest blocks, eggs and active nest protection are not implemented yet.
+The Ender Dragon remains a temporary test placeholder. Natural spawning and automatic nest generation remain disabled. Physical nests can currently be generated manually by an admin after enabling `species.fire.nests.enabled`.
 
-## Latest development step: Fire Dragon nest persistence foundation
-- Added a validated FireDragonNest record with stable nest UUID, world UUID, coordinates, protection radius and optional egg UUID.
-- Added SQLite schema version 2 and a fire_dragon_nests table with a world index.
-- Added FireDragonNestRepository with transactional create-if-spaced, find, list, nearest-distance, per-world count and delete operations.
-- Added tests for persistence, egg identity, spacing, world isolation, deletion and invalid input.
-- Added disabled-by-default nest settings: maximum 8 per world, 256-block minimum spacing and 24-block protection radius.
-- Initialized the repository during plugin startup and exposed it through the plugin.
-
-This is a persistence foundation only. It does not place blocks, generate eggs, protect physical nest structures, or connect the scanner to actual nest distances. Keep natural spawning disabled.
+## Fire Dragon nest persistence and physical generation
+- SQLite schema version 2 stores nest UUID, world UUID, center coordinates, protection radius, optional egg UUID and creation time.
+- The repository supports transactional create-if-spaced, lookup, list, nearest-distance, per-world count and deletion.
+- The generator builds a 13-block scorched-stone footprint inside a 5x5 area using blackstone, basalt and a magma-block center.
+- It checks that every target chunk is already loaded, the world border contains the placement, the terrain is sufficiently level, and every replaced surface block belongs to a conservative natural-terrain allowlist. Player-built blocks, tile entities, liquids and hazards are rejected.
+- Original block states are retained in memory. If placement or SQLite persistence fails, the generator restores the original blocks.
+- Admin test command: `/arkmc nest fire`. Enable `species.fire.nests.enabled: true` before use. The command is intentionally not an automatic world-generation feature.
+- This does not integrate third-party claim plugins. The conservative natural-block check is a basic no-overwrite safeguard, not a claim-protection guarantee. Nest protection radius is metadata only until protection events are implemented.
+- Egg creation and real scanner-to-nest-distance integration are still pending.
 
 ## Build and test
 With Gradle 9.2.1 and Java 25:
