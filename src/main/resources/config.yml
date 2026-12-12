@@ -43,6 +43,18 @@ species:
       min-nest-distance: 256.0
       day-chance: 0.03428571428571429
       night-chance: 0.08
+    abilities:
+      breath:
+        range: 12.0
+        damage: 10.0
+        cooldown-ticks: 200
+      fireball:
+        range: 20.0
+        cooldown-ticks: 320
+      roar:
+        radius: 6.0
+        damage: 5.0
+        cooldown-ticks: 600
     combat:
       strike-range-blocks: 5.0
       strike-damage: 6.0
