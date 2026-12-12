@@ -80,6 +80,15 @@ public final class FireDragonSpawnManager {
                 if (!world.isChunkLoaded(chunkX, chunkZ)) continue;
 
                 double nearestPlayerDistance = nearestPlayerDistance(world, candidate);
+                final double nearestNestDistance;
+                try {
+                    nearestNestDistance = plugin.getFireDragonNestRepository().nearestDistance(
+                            world.getUID(), candidate.getX(), candidate.getY(), candidate.getZ());
+                } catch (SQLException exception) {
+                    plugin.getLogger().log(Level.WARNING,
+                            "Could not check Fire Dragon nest spacing; skipping this spawn candidate.", exception);
+                    continue;
+                }
                 int worldCount = countWildFireDragons(active, world, null, null);
                 int chunkCount = countWildFireDragons(active, world, chunkX, chunkZ);
                 boolean night = world.getTime() >= 13000L && world.getTime() < 23000L;
@@ -87,7 +96,7 @@ public final class FireDragonSpawnManager {
 
                 FireDragonSpawnRules.Candidate ruleCandidate = new FireDragonSpawnRules.Candidate(
                         biome, worldCount, chunkCount, nearestPlayerDistance,
-                        Double.POSITIVE_INFINITY, isSafeDragonSpace(candidate), night);
+                        nearestNestDistance, isSafeDragonSpace(candidate), night);
                 FireDragonSpawnRules.Decision decision = FireDragonSpawnRules.evaluate(
                         ruleCandidate, settings, ThreadLocalRandom.current().nextDouble());
                 if (!decision.allowed()) continue;
