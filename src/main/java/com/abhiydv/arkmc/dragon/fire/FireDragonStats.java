@@ -29,10 +29,10 @@ public final class FireDragonStats {
     }
 
     private static double value(FileConfiguration config, String key, double base, double perLevel, int offset) {
-        double fallback = base + perLevel * offset;
-        if (config == null) return fallback;
+        double configuredBase = config == null ? base : config.getDouble("species.fire.stats." + key, base);
+        double configured = configuredBase + perLevel * offset;
+        if (config == null) return configured;
         String path = "species.fire.stats." + key;
-        double configured = config.getDouble(path, fallback);
         boolean mustBePositive = key.equals("max-health") || key.equals("ground-speed")
                 || key.equals("flight-speed") || key.equals("stamina") || key.equals("torpor");
         if (!Double.isFinite(configured) || configured < 0.0 || (mustBePositive && configured == 0.0)) {
