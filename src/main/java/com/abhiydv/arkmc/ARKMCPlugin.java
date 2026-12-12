@@ -9,6 +9,8 @@ import com.abhiydv.arkmc.storage.DatabaseManager;
 import com.abhiydv.arkmc.storage.DragonRepository;
 import com.abhiydv.arkmc.storage.FireDragonNestRepository;
 import com.abhiydv.arkmc.storage.FireDragonEggRepository;
+import com.abhiydv.arkmc.storage.FireDragonHatchlingRepository;
+import com.abhiydv.arkmc.dragon.fire.FireDragonHatchlingService;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -20,6 +22,8 @@ public final class ARKMCPlugin extends JavaPlugin {
     private DragonRepository dragonRepository;
     private FireDragonNestRepository fireDragonNestRepository;
     private FireDragonEggRepository fireDragonEggRepository;
+    private FireDragonHatchlingRepository fireDragonHatchlingRepository;
+    private FireDragonHatchlingService fireDragonHatchlingService;
     private DragonRegistry dragonRegistry;
     private FireDragonSpawnManager fireDragonSpawnManager;
     private FireDragonEggIncubator fireDragonEggIncubator;
@@ -33,6 +37,7 @@ public final class ARKMCPlugin extends JavaPlugin {
             dragonRepository = new DragonRepository(databaseManager.getConnection());
             fireDragonNestRepository = new FireDragonNestRepository(databaseManager.getConnection());
             fireDragonEggRepository = new FireDragonEggRepository(databaseManager.getConnection());
+            fireDragonHatchlingRepository = new FireDragonHatchlingRepository(databaseManager.getConnection());
             dragonRegistry = DragonRegistry.fromConfig(getConfig());
         } catch (Exception exception) {
             getLogger().log(Level.SEVERE, "Could not initialize ARKMC shared engine. Disabling plugin.", exception);
@@ -46,6 +51,8 @@ public final class ARKMCPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskLater(this, eggListener::reconcileLoadedEggBlocks, 1L);
         fireDragonEggIncubator = new FireDragonEggIncubator(this);
         fireDragonEggIncubator.start();
+        fireDragonHatchlingService = new FireDragonHatchlingService(this, fireDragonHatchlingRepository);
+        fireDragonHatchlingService.start();
         fireDragonSpawnManager = new FireDragonSpawnManager(this, new FireDragonSpawner(this));
         fireDragonSpawnManager.start();
         getLogger().info("Loaded " + dragonRegistry.size() + " dragon species into the registry.");
@@ -57,6 +64,7 @@ public final class ARKMCPlugin extends JavaPlugin {
     public void onDisable() {
         if (fireDragonSpawnManager != null) fireDragonSpawnManager.stop();
         if (fireDragonEggIncubator != null) fireDragonEggIncubator.stop();
+        if (fireDragonHatchlingService != null) fireDragonHatchlingService.stop();
         if (databaseManager != null) databaseManager.close();
         getLogger().info("ARKMC disabled.");
     }
@@ -65,6 +73,7 @@ public final class ARKMCPlugin extends JavaPlugin {
     public DragonRepository getDragonRepository() { return dragonRepository; }
     public FireDragonNestRepository getFireDragonNestRepository() { return fireDragonNestRepository; }
     public FireDragonEggRepository getFireDragonEggRepository() { return fireDragonEggRepository; }
+    public FireDragonHatchlingRepository getFireDragonHatchlingRepository() { return fireDragonHatchlingRepository; }
     public DragonRegistry getDragonRegistry() { return dragonRegistry; }
 
     public void reloadARKMC() {
@@ -72,5 +81,6 @@ public final class ARKMCPlugin extends JavaPlugin {
         dragonRegistry = DragonRegistry.fromConfig(getConfig());
         if (fireDragonSpawnManager != null) fireDragonSpawnManager.start();
         if (fireDragonEggIncubator != null) fireDragonEggIncubator.start();
+        if (fireDragonHatchlingService != null) fireDragonHatchlingService.start();
     }
 }
