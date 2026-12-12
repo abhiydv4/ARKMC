@@ -48,8 +48,9 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 - [ ] Live Paper 26.2 spawn/nest validation.
 - [x] Add active nest-radius protection for block break/place, explosions and piston movement, with admin bypass and fail-closed database errors.
 - [x] Add pure nest-defense decision policy and boundary tests: IGNORE outside 24 blocks, WARN within 24, DEFEND within 12, and EGG_CRITICAL within 5 blocks.
-- [ ] Connect nest-defense decisions to a real Fire Dragon AI/entity and player-targeting system; the current Ender Dragon placeholder intentionally has AI disabled.
-- [ ] Connect nest-defense policy to living dragon AI, then implement combat abilities, taming, loot, crafting, riding and inspection.
+- [x] Connect the policy to a scheduled monitor that checks wild Fire Dragon prototypes near persisted nests and sends escalating, cooldown-limited messages to players inside the warning radius.
+- [ ] Connect DEFEND and EGG_CRITICAL responses to real dragon navigation, targeting and combat. The current Ender Dragon placeholder intentionally has AI disabled, so no attacks are performed.
+- [ ] Implement living Fire Dragon AI, navigation, player targeting and combat; then implement abilities, taming, loot, crafting, riding and inspection.
 
 ## Egg identity and persistence implementation
 
@@ -79,3 +80,10 @@ Natural spawning and automatic nest generation remain disabled. The scanner now 
 4. Add live Paper 26.2 validation and restart/chunk-unload tests.
 
 The remainder of this document retains the Fire Dragon design targets, stats, abilities, AI, taming, loot, equipment, riding and acceptance criteria. None of those are considered implemented unless explicitly checked above and supported by tests.
+
+
+## Nest-defense warning monitor
+
+A one-second scheduled monitor now reads active dragon identities and saved nests from SQLite. It considers only wild Fire Dragons in the same world as a nest and only when the dragon's saved position is within 24 blocks of that nest. Players are evaluated by 3D distance from the nest using the tested response policy. The monitor sends a warning within 24 blocks, a stronger retreat message within 12 blocks, and an egg-threat message within 5 blocks. Messages are rate-limited to once per player per nest every 10 seconds. The task is started on plugin enable, restarted on the ARKMC reload command, and stopped on disable.
+
+Important limitation: this is a player-warning connection, not living dragon AI. The native Ender Dragon placeholder still has AI disabled, and this monitor does not make it move, acquire targets, or attack. Owner/trusted-player lists are not yet implemented; current wild prototypes have no owner. Real AI must include explicit owner and trusted-player exclusions before any attack behavior is enabled.
