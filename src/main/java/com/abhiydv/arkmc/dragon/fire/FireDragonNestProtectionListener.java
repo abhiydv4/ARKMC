@@ -1,6 +1,7 @@
 package com.abhiydv.arkmc.dragon.fire;
 
 import com.abhiydv.arkmc.ARKMCPlugin;
+import com.abhiydv.arkmc.dragon.fire.FireDragonNest;
 import com.abhiydv.arkmc.storage.FireDragonNestRepository;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
