@@ -8,7 +8,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.entity.EnderDragon;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -40,7 +39,7 @@ public final class FireDragonSpawnManager {
     public void start() {
         stop();
         long intervalSeconds = Math.max(10L,
-                plugin.getConfig().getLong("dragons.natural-spawning.spawn-attempt-interval-seconds", 60L));
+                plugin.getConfig().getLong("dragons.natural-spawning.spawn-attempt-interval-seconds", 90L));
         long intervalTicks = intervalSeconds * 20L;
         task = plugin.getServer().getScheduler().runTaskTimer(
                 plugin, this::scanLoadedWorlds, intervalTicks, intervalTicks);
@@ -144,9 +143,9 @@ public final class FireDragonSpawnManager {
         for (int dx = -CLEAR_RADIUS; dx <= CLEAR_RADIUS; dx++) {
             for (int dz = -CLEAR_RADIUS; dz <= CLEAR_RADIUS; dz++) {
                 for (int dy = 0; dy < CLEAR_HEIGHT; dy++) {
-                    Material type = world.getBlockAt(x + dx, y + dy, z + dz).getType();
-                    if (!type.isAir() && !type.isTransparent()) return false;
-                    if (isHazard(type)) return false;
+                    Block block = world.getBlockAt(x + dx, y + dy, z + dz);
+                    Material type = block.getType();
+                    if (!block.isPassable() || isHazard(type)) return false;
                 }
             }
         }
@@ -173,8 +172,8 @@ public final class FireDragonSpawnManager {
         for (DragonIdentity dragon : active) {
             if (dragon.species() != DragonSpecies.FIRE || dragon.tameState() != DragonTameState.WILD
                     || !dragon.worldId().equals(world.getUID())) continue;
-            if (chunkX != null && ( ((int) Math.floor(dragon.x())) >> 4) != chunkX) continue;
-            if (chunkZ != null && ( ((int) Math.floor(dragon.z())) >> 4) != chunkZ) continue;
+            if (chunkX != null && (((int) Math.floor(dragon.x())) >> 4) != chunkX) continue;
+            if (chunkZ != null && (((int) Math.floor(dragon.z())) >> 4) != chunkZ) continue;
             count++;
         }
         return count;
