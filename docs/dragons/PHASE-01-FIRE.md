@@ -48,7 +48,7 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 - [ ] Live Paper 26.2 spawn/nest validation.
 - [x] Add active nest-radius protection for block break/place, explosions and piston movement, with admin bypass and fail-closed database errors.
 - [x] Add pure nest-defense decision policy and boundary tests: IGNORE outside 24 blocks, WARN within 24, DEFEND within 12, and EGG_CRITICAL within 5 blocks.
-- [x] Connect the policy to a scheduled monitor that checks wild Fire Dragon prototypes near persisted nests and sends escalating, cooldown-limited messages to players inside the warning radius.
+- [x] Add pure threat assessment decisions for world, tame state, owner/trusted status, line of sight, low-health retreat and critical egg defense. This does not perform movement or damage.\n- [x] Connect the policy to a scheduled monitor that checks wild Fire Dragon prototypes near persisted nests and sends escalating, cooldown-limited messages to players inside the warning radius.
 - [ ] Connect DEFEND and EGG_CRITICAL responses to real dragon navigation, targeting and combat. The current Ender Dragon placeholder intentionally has AI disabled, so no attacks are performed.
 - [ ] Implement living Fire Dragon AI, navigation, player targeting and combat; then implement abilities, taming, loot, crafting, riding and inspection.
 
@@ -87,3 +87,10 @@ The remainder of this document retains the Fire Dragon design targets, stats, ab
 A one-second scheduled monitor now reads active dragon identities and saved nests from SQLite. It considers only wild Fire Dragons in the same world as a nest and only when the dragon's saved position is within 24 blocks of that nest. Players are evaluated by 3D distance from the nest using the tested response policy. The monitor sends a warning within 24 blocks, a stronger retreat message within 12 blocks, and an egg-threat message within 5 blocks. Messages are rate-limited to once per player per nest every 10 seconds. The task is started on plugin enable, restarted on the ARKMC reload command, and stopped on disable.
 
 Important limitation: this is a player-warning connection, not living dragon AI. The native Ender Dragon placeholder still has AI disabled, and this monitor does not make it move, acquire targets, or attack. Owner/trusted-player lists are not yet implemented; current wild prototypes have no owner. Real AI must include explicit owner and trusted-player exclusions before any attack behavior is enabled.
+
+
+## Threat assessment foundation
+
+`FireDragonThreatAssessment` is a Bukkit-independent decision policy for a future Fire Dragon controller. It ignores candidates in another world, non-wild/unconscious dragons, the owner, trusted players, players without line of sight, and invalid health values. It selects an intruder for nest defense inside the 12-block defense zone, marks the 24-block outer zone as warning-only, retreats at or below 15% health except when an egg is in the 5-block critical zone, and prioritizes egg defense in that critical zone.
+
+This class only returns a decision. It does not navigate, set a target, attack, or implement trusted-player storage. Those remain blocked on a real living dragon entity/controller and live Paper validation.
