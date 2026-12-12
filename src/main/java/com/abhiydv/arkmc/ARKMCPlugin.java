@@ -3,6 +3,7 @@ package com.abhiydv.arkmc;
 import com.abhiydv.arkmc.dragon.DragonRegistry;
 import com.abhiydv.arkmc.dragon.fire.FireDragonSpawnManager;
 import com.abhiydv.arkmc.dragon.fire.FireDragonEggListener;
+import com.abhiydv.arkmc.dragon.fire.FireDragonNestProtectionListener;
 import com.abhiydv.arkmc.dragon.fire.FireDragonEggIncubator;
 import com.abhiydv.arkmc.dragon.fire.FireDragonSpawner;
 import com.abhiydv.arkmc.storage.DatabaseManager;
@@ -48,6 +49,8 @@ public final class ARKMCPlugin extends JavaPlugin {
         command.setExecutor(new ARKMCCommand(this));
         FireDragonEggListener eggListener = new FireDragonEggListener(this);
         getServer().getPluginManager().registerEvents(eggListener, this);
+        getServer().getPluginManager().registerEvents(
+                new FireDragonNestProtectionListener(this, fireDragonNestRepository), this);
         getServer().getScheduler().runTaskLater(this, eggListener::reconcileLoadedEggBlocks, 1L);
         fireDragonEggIncubator = new FireDragonEggIncubator(this);
         fireDragonEggIncubator.start();
