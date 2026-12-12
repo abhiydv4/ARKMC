@@ -34,7 +34,11 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 - [x] Startup reconciliation checks only already-loaded chunks and marks missing placed eggs DESTROYED without force-loading chunks.
 - [x] Repository test covers recovery listing and one-time destruction claims.
 - [ ] Full crash-safe inventory/world reconciliation, pending-operation recovery and live Paper event tests.
-- [ ] Real-time incubation, temperature rules and hatchling creation.
+- [x] Scheduled real-time incubation advances only while warm.
+- [x] Nether environment is naturally warm; other worlds require a nearby magma, lava, fire or campfire heat source.
+- [x] Cold conditions pause progress without resetting it; progress is persisted in SQLite.
+- [x] Configurable duration (default 20 minutes of warm time) and heat radius.
+- [ ] Hatchling entity creation, ownership/AI and live Paper validation.
 - [ ] Connect real nest-distance query to spawn scanner.
 - [ ] Replace Ender Dragon placeholder with final Fire Dragon entity/model.
 - [ ] Live Paper 26.2 spawn/nest validation.
@@ -44,7 +48,7 @@ There are 12 checkpoints in this phase. Checkpoint 1 (design lock) is complete. 
 
 `FireDragonEgg` and `FireDragonEggState` define a stable egg UUID and explicit lifecycle states: `IN_NEST`, `ITEM`, `PLACED`, `INCUBATING`, `HATCHED` and `DESTROYED`. SQLite schema v3 stores one unique egg row per nest. `createForNest` inserts the egg and updates the nest's `egg_id` in one transaction, so a nest cannot create a second egg. Lifecycle transitions use a state-checked update, preventing repeated pickup or hatch claims. Incubation progress is range-checked and monotonic.
 
-A physical item is now represented by a vanilla Dragon Egg item carrying a unique UUID in its PersistentDataContainer. Admins can issue the nest's one egg with `/arkmc egg give <nest-uuid>`. Right-clicking a block places a Dragon Egg block after the database claims the ITEM -> PLACED transition; breaking a tracked block claims PLACED -> ITEM before dropping the UUID-tagged item. Duplicate item copies cannot independently claim the same transition, and tracked egg blocks do not use vanilla teleport behavior. Explosion destruction handling and loaded-chunk missing-block reconciliation are implemented. Full crash-safe inventory/world reconciliation remains incomplete: a hard process crash between a database transition and the corresponding Bukkit block/inventory mutation can still require manual recovery. Real-time incubation, temperature validation and hatchling creation also remain pending. Natural spawning remains disabled.
+A physical item is now represented by a vanilla Dragon Egg item carrying a unique UUID in its PersistentDataContainer. Admins can issue the nest's one egg with `/arkmc egg give <nest-uuid>`. Right-clicking a block places a Dragon Egg block after the database claims the ITEM -> PLACED transition; breaking a tracked block claims PLACED -> ITEM before dropping the UUID-tagged item. Duplicate item copies cannot independently claim the same transition, and tracked egg blocks do not use vanilla teleport behavior. Explosion destruction handling and loaded-chunk missing-block reconciliation are implemented. Full crash-safe inventory/world reconciliation remains incomplete: a hard process crash between a database transition and the corresponding Bukkit block/inventory mutation can still require manual recovery. Real-time incubation is implemented. The Nether is naturally warm; other environments require a nearby magma block, lava, fire, soul fire or campfire within the configured radius. Cold conditions pause progress without resetting it. The default duration is 20 minutes of accumulated warm time, and progress is persisted in SQLite. At 100%, the egg is logged as ready for the separate hatchling stage. Hatchling entity creation and live Paper validation remain pending. Natural spawning remains disabled.
 
 ## Nest generation implementation
 
@@ -63,7 +67,7 @@ Natural spawning and automatic nest generation remain disabled. Nest protection 
 
 ## Remaining nest tasks
 1. Complete pending-operation recovery for crash windows between SQLite and Bukkit inventory/block updates, then perform live Paper event validation for egg pickup/placement.
-2. Add real-time incubation, temperature validation, hatchling creation and restart recovery.
+2. Add hatchling entity creation, ownership/AI, restart validation and live Paper incubation tests.
 3. Connect the repository's nearest-distance query to spawn eligibility.
 4. Add live Paper 26.2 validation and restart/chunk-unload tests.
 
