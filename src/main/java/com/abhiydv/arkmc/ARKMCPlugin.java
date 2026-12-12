@@ -15,6 +15,7 @@ import com.abhiydv.arkmc.storage.FireDragonNestRepository;
 import com.abhiydv.arkmc.storage.FireDragonEggRepository;
 import com.abhiydv.arkmc.storage.FireDragonHatchlingRepository;
 import com.abhiydv.arkmc.dragon.fire.FireDragonHatchlingService;
+import com.abhiydv.arkmc.dragon.fire.FireDragonAbilityController;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -33,6 +34,7 @@ public final class ARKMCPlugin extends JavaPlugin {
     private FireDragonEggIncubator fireDragonEggIncubator;
     private FireDragonNestDefenseMonitor fireDragonNestDefenseMonitor;
     private FireDragonRuntimeController fireDragonRuntimeController;
+    private FireDragonAbilityController fireDragonAbilityController;
 
     @Override
     public void onEnable() {
@@ -62,6 +64,8 @@ public final class ARKMCPlugin extends JavaPlugin {
         fireDragonEggIncubator.start();
         fireDragonNestDefenseMonitor = new FireDragonNestDefenseMonitor(this, fireDragonNestRepository);
         fireDragonNestDefenseMonitor.start();
+        fireDragonAbilityController = new FireDragonAbilityController(this, fireDragonNestRepository);
+        fireDragonAbilityController.start();
         fireDragonRuntimeController = new FireDragonRuntimeController(this);
         fireDragonRuntimeController.start();
         fireDragonHatchlingService = new FireDragonHatchlingService(this, fireDragonHatchlingRepository);
@@ -78,6 +82,7 @@ public final class ARKMCPlugin extends JavaPlugin {
         if (fireDragonSpawnManager != null) fireDragonSpawnManager.stop();
         if (fireDragonEggIncubator != null) fireDragonEggIncubator.stop();
         if (fireDragonNestDefenseMonitor != null) fireDragonNestDefenseMonitor.stop();
+        if (fireDragonAbilityController != null) fireDragonAbilityController.stop();
         if (fireDragonRuntimeController != null) fireDragonRuntimeController.stop();
         if (fireDragonHatchlingService != null) fireDragonHatchlingService.stop();
         if (databaseManager != null) databaseManager.close();
@@ -97,6 +102,7 @@ public final class ARKMCPlugin extends JavaPlugin {
         if (fireDragonSpawnManager != null) fireDragonSpawnManager.start();
         if (fireDragonEggIncubator != null) fireDragonEggIncubator.start();
         if (fireDragonNestDefenseMonitor != null) fireDragonNestDefenseMonitor.start();
+        if (fireDragonAbilityController != null) fireDragonAbilityController.start();
         if (fireDragonRuntimeController != null) fireDragonRuntimeController.start();
         if (fireDragonHatchlingService != null) fireDragonHatchlingService.start();
     }
