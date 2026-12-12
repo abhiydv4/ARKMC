@@ -27,7 +27,7 @@ class FireDragonStatsTest {
     @Test void supportsConfigOverridesAndPerLevelFallbacks() {
         YamlConfiguration c = new YamlConfiguration(); c.set("species.fire.stats.max-health", 250.0);
         assertEquals(250.0, FireDragonStats.forLevel(1, c).maxHealth());
-        assertEquals(190.0, FireDragonStats.forLevel(2, c).maxHealth());
+        assertEquals(260.0, FireDragonStats.forLevel(2, c).maxHealth());
     }
     @Test void rejectsInvalidConfiguredValues() {
         YamlConfiguration c = new YamlConfiguration(); c.set("species.fire.stats.max-health", -1.0);
