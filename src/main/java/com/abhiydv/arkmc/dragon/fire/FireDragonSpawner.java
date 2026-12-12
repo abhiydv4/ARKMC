@@ -44,7 +44,6 @@ public final class FireDragonSpawner {
             throw new IllegalArgumentException("The spawn location must be inside the world border and have clear space");
         }
 
-        FireDragonStats stats = new FireDragonStats();
         var values = FireDragonStats.forLevel(level, plugin.getConfig());
         UUID id = UUID.randomUUID();
         EnderDragon entity = location.getWorld().spawn(location, EnderDragon.class, dragon -> {
