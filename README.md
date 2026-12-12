@@ -63,6 +63,14 @@ With Gradle 9.2.1 and Java 25 installed:
 
     gradle clean test build
 
+Paper API is declared as `compileOnly` for the plugin runtime and separately as `testImplementation` so Bukkit configuration classes used by unit tests are present on the test compile/runtime classpaths.
+
+### Latest CI failure and correction
+
+- The failed run `48982592064` compiled main sources successfully but failed at `:compileTestJava`.
+- Root cause: `FireDragonStatsTest` imports Bukkit `YamlConfiguration`, while Paper API had only been declared as `compileOnly`.
+- Correction: added the same Paper API dependency as `testImplementation`. The workflow must pass again before this fix is considered verified.
+
 The GitHub Actions workflow runs the Java 25 build and tests, then uploads the plugin JAR as an artifact.
 
 Expected JAR: `build/libs/ARKMC-0.1.0-SNAPSHOT.jar`
