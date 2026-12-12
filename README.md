@@ -25,30 +25,31 @@ ARKMC is a dragon-focused survival plugin for Paper servers. The project is bein
 
 ### Shared engine foundation
 
-- Stable IDs and registry for all eight dragon species.
-- Shared dragon behavior and tame-state definitions.
-- Validated dragon identity and common stat model.
-- SQLite identity persistence and atomic exactly-once death/loot claims.
-- Protection against an old save snapshot resurrecting a dragon already marked dead.
-- `/arkmc info` and admin-only `/arkmc reload`.
-- Automated tests for registry IDs, identity validation, SQLite persistence and death-claim idempotency.
+- [x] Stable IDs and registry for all eight dragon species.
+- [x] Shared dragon behavior and tame-state definitions.
+- [x] Validated dragon identity and common stat model.
+- [x] SQLite identity persistence and atomic exactly-once death/loot claims.
+- [x] Protection against an old save snapshot resurrecting a dragon already marked dead.
+- [x] `/arkmc info` and admin-only `/arkmc reload`.
+- [x] Automated tests for registry IDs, identity validation, SQLite persistence and death-claim idempotency.
 
 ### Phase 1: Fire Dragon (in progress)
 
-- [x] Level 1-50 stat scaling model for health, armor, bite, claw, tail, ground speed, flight speed, stamina and torpor.
-- [x] Configurable level-1 baseline values in `config.yml`.
-- [x] Unit tests for level 1, level 50, invalid levels, configuration overrides and continued level scaling after an override.
-- [ ] Server-side dragon entity and spawn adapter.
+- [x] Level 1-50 stat scaling model and configurable baseline values.
+- [x] Unit tests for level 1, level 50, invalid levels and configuration overrides.
+- [x] First server-side entity adapter using the native vanilla Ender Dragon as a temporary prototype.
+- [x] Admin test command: `/arkmc spawn fire [level]` (levels 1-50); prototype identity is tagged on the entity with persistent data and saved to SQLite.
+- [ ] Replace prototype presentation with the final Fire Dragon appearance after vanilla-client model validation.
 - [ ] Natural spawning, biome rules, population caps and nests.
 - [ ] Fire Dragon AI, territory defense and combat.
 - [ ] Fire Breath, Fireball and Ember Roar.
 - [ ] Egg, incubation and hatching.
 - [ ] Knockout, torpor, food taming, naming and ownership.
 - [ ] Exactly-once Fire Dragon loot, armor, weapon and recipes.
-- [ ] Mounting, flight, inspection and persistence integration.
+- [ ] Mounting, flight, inspection and restart entity reconciliation.
 - [ ] Full phase-end audit and live Paper 26.2 server validation.
 
-See [the Fire Dragon specification](docs/dragons/PHASE-01-FIRE.md) for design details and proposed balance values.
+The current Ender Dragon is explicitly a **temporary test placeholder**. Its default boss mechanics and visuals are not the completed Fire Dragon gameplay. The admin spawn command is for controlled development tests only; natural spawning is not enabled by this step.
 
 ## Gameplay roadmap
 
@@ -70,6 +71,7 @@ Expected JAR: `build/libs/ARKMC-0.1.0-SNAPSHOT.jar`
 
 - [Eight-phase roadmap](docs/DRAGON_PHASES.md)
 - [Mandatory phase-end audit](docs/PHASE_END_AUDIT.md)
+- [Fire Dragon specification](docs/dragons/PHASE-01-FIRE.md)
 - [Resource-pack asset registry](docs/resource-pack/ASSET_REGISTRY.md)
 - [Resource-pack project notes](resource-pack/README.md)
 
