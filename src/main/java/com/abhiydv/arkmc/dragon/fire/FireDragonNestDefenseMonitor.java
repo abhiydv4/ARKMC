@@ -6,7 +6,6 @@ import com.abhiydv.arkmc.dragon.DragonSpecies;
 import com.abhiydv.arkmc.dragon.DragonTameState;
 import com.abhiydv.arkmc.storage.FireDragonNestRepository;
 import org.bukkit.ChatColor;
-import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
