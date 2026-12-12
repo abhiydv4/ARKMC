@@ -11,9 +11,12 @@ This document is the single source of truth for Phase 1. Values below are safe s
 - [x] Unit tests cover level 1, level 50, out-of-range levels, config overrides and invalid config values.
 - [x] First controlled entity adapter and admin spawn command implemented using a native Ender Dragon placeholder; entity identity is tagged with persistent data and saved to SQLite.
 - [x] CI test classpath corrected: Paper API remains `compileOnly` for the plugin and is also declared as `testImplementation` for Bukkit classes used by tests.
-- [ ] Re-run GitHub Actions and confirm all build/test steps pass after the dependency correction.
+- [x] Re-run GitHub Actions after the dependency correction: run `48982898621` passed compilation, tests and JAR upload.
 - [ ] Final custom appearance, natural spawn lifecycle and live Paper validation.
-- [ ] Natural spawning, nests, egg/hatching, AI, combat abilities, taming, loot, crafting, riding and inspection.
+- [x] Deterministic spawn eligibility policy and unit tests for biome, safety, population, distance, nest-spacing and day/night chance rules.
+- [x] Configurable spawn policy values added to `config.yml`; disabled by default.
+- [ ] Scheduled world scan and actual natural entity spawning (not yet wired).
+- [ ] Nest generation/persistence, egg/hatching, AI, combat abilities, taming, loot, crafting, riding and inspection.
 
 ## 1. Identity and visual direction
 
@@ -114,6 +117,10 @@ All combat damage must be configurable. Fire damage should respect world difficu
 
 ## 6. Spawning and population limits
 
+### Current code status
+
+`FireDragonSpawnRules` implements and unit-tests the eligibility decision only. It does not scan chunks, select spawn locations, count live entities, generate nests or spawn dragons. `species.fire.spawning.enabled` is false by default until the real entity and nest lifecycle are ready. A passing policy test must not be mistaken for active natural spawning.
+
 Proposed defaults, all configurable:
 - Allowed biomes: `BASALT_DELTAS`, `NETHER_WASTES`, `BADLANDS`, `ERODED_BADLANDS`, `WOODED_BADLANDS`.
 - Natural spawning only in enabled worlds and valid safe locations.
@@ -209,7 +216,7 @@ Persist unique dragon ID, species, level, health, location, owner, custom name, 
 - Name and behaviour survive restart.
 - Death loot drops once and crafting recipes work.
 - Resource-pack manifest identifiers match registered plugin items.
-- GitHub Actions passes compile and automated tests.
+- GitHub Actions passes compile and automated tests (latest verified run: `48982898621`).
 - Real Paper 26.2 gameplay test remains required before Phase 1 is marked complete.
 
 ## Open implementation constraints
