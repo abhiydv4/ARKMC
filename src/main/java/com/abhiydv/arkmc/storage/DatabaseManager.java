@@ -60,9 +60,24 @@ public final class DatabaseManager implements AutoCloseable {
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_dragons_world_species ON dragons(world_uuid, species)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_dragons_owner ON dragons(owner_uuid)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_fire_nests_world ON fire_dragon_nests(world_uuid)");
+            statement.executeUpdate("""
+                CREATE TABLE IF NOT EXISTS fire_dragon_eggs (
+                    egg_id TEXT PRIMARY KEY,
+                    nest_id TEXT NOT NULL UNIQUE,
+                    world_uuid TEXT,
+                    x REAL, y REAL, z REAL,
+                    state TEXT NOT NULL CHECK(state IN ('IN_NEST','ITEM','PLACED','INCUBATING','HATCHED','DESTROYED')),
+                    incubation_progress REAL NOT NULL DEFAULT 0.0 CHECK(incubation_progress >= 0.0 AND incubation_progress <= 1.0),
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY(nest_id) REFERENCES fire_dragon_nests(nest_id)
+                )
+                """);
+            statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_fire_eggs_state ON fire_dragon_eggs(state)");
             statement.executeUpdate("INSERT OR IGNORE INTO arkmc_schema(version) VALUES (2)");
+            statement.executeUpdate("INSERT OR IGNORE INTO arkmc_schema(version) VALUES (3)");
         }
-        plugin.getLogger().info("SQLite database initialized (schema version 2).");
+        plugin.getLogger().info("SQLite database initialized (schema version 3).");
     }
 
     public Connection getConnection() {
