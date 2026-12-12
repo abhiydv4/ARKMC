@@ -1,6 +1,6 @@
 # Phase 1 Specification: Fire Dragon
 
-Status: **In progress.** The initial stat-scaling implementation and automated unit tests are complete; all gameplay systems remain under development.
+Status: **In progress.** The stat-scaling implementation, deterministic spawn policy, and scheduled spawn scanner are implemented with automated tests for the policy. Natural spawning remains intentionally disabled pending nest lifecycle and replacement of the vanilla placeholder.
 
 This document is the single source of truth for Phase 1. Values below are safe starting balance proposals and can be tuned through server testing. They are not claims of implemented gameplay.
 
@@ -11,12 +11,14 @@ This document is the single source of truth for Phase 1. Values below are safe s
 - [x] Unit tests cover level 1, level 50, out-of-range levels, config overrides and invalid config values.
 - [x] First controlled entity adapter and admin spawn command implemented using a native Ender Dragon placeholder; entity identity is tagged with persistent data and saved to SQLite.
 - [x] CI test classpath corrected: Paper API remains `compileOnly` for the plugin and is also declared as `testImplementation` for Bukkit classes used by tests.
-- [x] Re-run GitHub Actions after the dependency correction: run `48982898621` passed compilation, tests and JAR upload.
-- [ ] Final custom appearance, natural spawn lifecycle and live Paper validation.
+- [x] GitHub Actions run `48982898621` passed compilation, tests and JAR upload.
 - [x] Deterministic spawn eligibility policy and unit tests for biome, safety, population, distance, nest-spacing and day/night chance rules.
-- [x] Configurable spawn policy values added to `config.yml`; disabled by default.
-- [ ] Scheduled world scan and actual natural entity spawning (not yet wired).
-- [ ] Nest generation/persistence, egg/hatching, AI, combat abilities, taming, loot, crafting, riding and inspection.
+- [x] Scheduled scanner, loaded-chunk-only candidate search, safe-space checks, persisted wild population counting, and controlled prototype spawn integration implemented.
+- [x] Scanner is gated by global natural-spawn, Fire Dragon spawn, and nest-system-ready config switches. All three are false/not ready by default.
+- [ ] Nest generation/persistence and real nest-distance calculation.
+- [ ] Replace Ender Dragon placeholder with the final Fire Dragon entity/model.
+- [ ] Natural spawn validation on a live Paper 26.2 test server after nest and entity systems are ready.
+- [ ] AI, combat abilities, egg/hatching, taming, loot, crafting, riding and inspection.
 
 ## 1. Identity and visual direction
 
@@ -119,21 +121,26 @@ All combat damage must be configurable. Fire damage should respect world difficu
 
 ### Current code status
 
-`FireDragonSpawnRules` implements and unit-tests the eligibility decision only. It does not scan chunks, select spawn locations, count live entities, generate nests or spawn dragons. `species.fire.spawning.enabled` is false by default until the real entity and nest lifecycle are ready. A passing policy test must not be mistaken for active natural spawning.
+`FireDragonSpawnRules` validates biome, safe-location flag, persisted wild population caps, nearest-player distance, nest-spacing distance and day/night chance. `FireDragonSpawnManager` now runs a repeating main-thread task, checks only already-loaded chunks, samples four candidate locations per online player per cycle, requires a solid safe floor and a clear 5x5x4 block volume, reads active dragon counts from SQLite, and calls the prototype spawner only after all policy checks pass.
+
+The scanner is deliberately inert unless all three config gates are enabled:
+- `dragons.natural-spawning.enabled`
+- `species.fire.spawning.enabled`
+- `species.fire.spawning.nest-system-ready`
+
+All three are false/not ready by default. Nest spacing is currently passed as unbounded because no nest repository exists yet; the nest-ready gate prevents natural spawning until real nest distance checks are implemented. The current spawned entity remains a vanilla Ender Dragon placeholder, not the final Fire Dragon. Do not enable the gates on a live server yet.
 
 Proposed defaults, all configurable:
 - Allowed biomes: `BASALT_DELTAS`, `NETHER_WASTES`, `BADLANDS`, `ERODED_BADLANDS`, `WOODED_BADLANDS`.
-- Natural spawning only in enabled worlds and valid safe locations.
 - Maximum wild Fire Dragons per world: 3.
 - Maximum wild Fire Dragons per chunk: 1.
-- Minimum nest-to-nest distance: 256 blocks.
-- Spawn attempt interval: 90 seconds per eligible world.
-- Spawn attempt chance: 8% per eligible attempt, after caps and location checks.
-- Player distance: spawn 48-96 blocks from a player; never inside line-of-sight immediate danger radius.
-- Day/night: 70% night / 30% day weighting.
-- Respawn: a destroyed/empty nest has a 30-minute cooldown before another nest can be generated nearby.
-- No spawning in protected regions if a supported protection hook is later added; default implementation respects world border, claims not assumed.
-- Chunk unload must not create a new dragon or reset population counters.
+- Minimum nest-to-nest distance: 256 blocks (awaiting nest implementation).
+- Spawn attempt interval: 90 seconds.
+- Candidate distance from the nearest player: 48-96 blocks.
+- Day/night chance weighting: 3.43% day and 8% night per eligible candidate.
+- Candidate search does not force-load chunks.
+- Safe-space selection requires a solid non-hazardous floor and a passable 5x5x4 volume.
+- World border and loaded-chunk checks are applied before spawning.
 
 ## 7. Nest, egg and hatching
 
@@ -216,7 +223,7 @@ Persist unique dragon ID, species, level, health, location, owner, custom name, 
 - Name and behaviour survive restart.
 - Death loot drops once and crafting recipes work.
 - Resource-pack manifest identifiers match registered plugin items.
-- GitHub Actions passes compile and automated tests (latest verified run: `48982898621`).
+- GitHub Actions passes compile and automated tests.
 - Real Paper 26.2 gameplay test remains required before Phase 1 is marked complete.
 
 ## Open implementation constraints
