@@ -3,6 +3,7 @@ package com.abhiydv.arkmc;
 import com.abhiydv.arkmc.dragon.DragonRegistry;
 import com.abhiydv.arkmc.dragon.fire.FireDragonSpawnManager;
 import com.abhiydv.arkmc.dragon.fire.FireDragonEggListener;
+import com.abhiydv.arkmc.dragon.fire.FireDragonEggIncubator;
 import com.abhiydv.arkmc.dragon.fire.FireDragonSpawner;
 import com.abhiydv.arkmc.storage.DatabaseManager;
 import com.abhiydv.arkmc.storage.DragonRepository;
@@ -21,6 +22,7 @@ public final class ARKMCPlugin extends JavaPlugin {
     private FireDragonEggRepository fireDragonEggRepository;
     private DragonRegistry dragonRegistry;
     private FireDragonSpawnManager fireDragonSpawnManager;
+    private FireDragonEggIncubator fireDragonEggIncubator;
 
     @Override
     public void onEnable() {
@@ -42,6 +44,8 @@ public final class ARKMCPlugin extends JavaPlugin {
         FireDragonEggListener eggListener = new FireDragonEggListener(this);
         getServer().getPluginManager().registerEvents(eggListener, this);
         getServer().getScheduler().runTaskLater(this, eggListener::reconcileLoadedEggBlocks, 1L);
+        fireDragonEggIncubator = new FireDragonEggIncubator(this);
+        fireDragonEggIncubator.start();
         fireDragonSpawnManager = new FireDragonSpawnManager(this, new FireDragonSpawner(this));
         fireDragonSpawnManager.start();
         getLogger().info("Loaded " + dragonRegistry.size() + " dragon species into the registry.");
@@ -52,6 +56,7 @@ public final class ARKMCPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (fireDragonSpawnManager != null) fireDragonSpawnManager.stop();
+        if (fireDragonEggIncubator != null) fireDragonEggIncubator.stop();
         if (databaseManager != null) databaseManager.close();
         getLogger().info("ARKMC disabled.");
     }
@@ -66,5 +71,6 @@ public final class ARKMCPlugin extends JavaPlugin {
         reloadConfig();
         dragonRegistry = DragonRegistry.fromConfig(getConfig());
         if (fireDragonSpawnManager != null) fireDragonSpawnManager.start();
+        if (fireDragonEggIncubator != null) fireDragonEggIncubator.start();
     }
 }
