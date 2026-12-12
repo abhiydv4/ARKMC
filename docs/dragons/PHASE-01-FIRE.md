@@ -10,6 +10,8 @@ This document is the single source of truth for Phase 1. Values below are safe s
 - [x] Level-1 baseline stats are configurable under `species.fire.stats` in `config.yml`; higher levels use the documented per-level scaling increments.
 - [x] Unit tests cover level 1, level 50, out-of-range levels, config overrides and invalid config values.
 - [x] First controlled entity adapter and admin spawn command implemented using a native Ender Dragon placeholder; entity identity is tagged with persistent data and saved to SQLite.
+- [x] CI test classpath corrected: Paper API remains `compileOnly` for the plugin and is also declared as `testImplementation` for Bukkit classes used by tests.
+- [ ] Re-run GitHub Actions and confirm all build/test steps pass after the dependency correction.
 - [ ] Final custom appearance, natural spawn lifecycle and live Paper validation.
 - [ ] Natural spawning, nests, egg/hatching, AI, combat abilities, taming, loot, crafting, riding and inspection.
 
