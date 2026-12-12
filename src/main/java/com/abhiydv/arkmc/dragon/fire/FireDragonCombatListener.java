@@ -46,7 +46,7 @@ public final class FireDragonCombatListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onDeath(EntityDeathEvent event) {
         if (!(event.getEntity() instanceof EnderDragon dragon) || !isFireDragon(dragon)) return;
         event.getDrops().clear();
