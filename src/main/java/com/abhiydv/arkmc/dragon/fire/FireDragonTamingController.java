@@ -106,8 +106,10 @@ public final class FireDragonTamingController implements Listener {
             double foodValue = plugin.getConfig().getDouble("species.fire.taming.food-value-per-item", 1.0);
             double requiredFood = plugin.getConfig().getDouble("species.fire.taming.required-food", 10.0);
             double next = FireDragonTamingRules.feedProgress(progress.tamingProgress(), foodValue, requiredFood);
-            held.setAmount(held.getAmount() - 1);
+            // Save progress first so a database failure never consumes the player food.
+            // A crash between these operations can still duplicate progress; durable inventory journaling remains future work.
             progressRepository.save(id, new FireDragonTamingRepository.Progress(progress.torpor(), next));
+            held.setAmount(held.getAmount() - 1);
             event.getPlayer().sendMessage("Fire Dragon taming progress: " + Math.round(next * 100.0) + "%");
             if (FireDragonTamingRules.canFinishTaming(true, next, progress.torpor())) {
                 DragonIdentity tamed = copy(identity, dragon, event.getPlayer().getUniqueId(),
