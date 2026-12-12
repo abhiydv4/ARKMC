@@ -1,6 +1,8 @@
 package com.abhiydv.arkmc;
 
 import com.abhiydv.arkmc.dragon.DragonRegistry;
+import com.abhiydv.arkmc.dragon.fire.FireDragonSpawnManager;
+import com.abhiydv.arkmc.dragon.fire.FireDragonSpawner;
 import com.abhiydv.arkmc.storage.DatabaseManager;
 import com.abhiydv.arkmc.storage.DragonRepository;
 import org.bukkit.command.PluginCommand;
@@ -13,6 +15,7 @@ public final class ARKMCPlugin extends JavaPlugin {
     private DatabaseManager databaseManager;
     private DragonRepository dragonRepository;
     private DragonRegistry dragonRegistry;
+    private FireDragonSpawnManager fireDragonSpawnManager;
 
     @Override
     public void onEnable() {
@@ -29,12 +32,16 @@ public final class ARKMCPlugin extends JavaPlugin {
         }
         PluginCommand command = Objects.requireNonNull(getCommand("arkmc"), "Missing arkmc command in plugin.yml");
         command.setExecutor(new ARKMCCommand(this));
+        fireDragonSpawnManager = new FireDragonSpawnManager(this, new FireDragonSpawner(this));
+        fireDragonSpawnManager.start();
         getLogger().info("Loaded " + dragonRegistry.size() + " dragon species into the registry.");
+        getLogger().info("Fire Dragon spawn scanner scheduled; all natural-spawn safety gates are currently disabled.");
         getLogger().info("ARKMC " + getPluginMeta().getVersion() + " enabled.");
     }
 
     @Override
     public void onDisable() {
+        if (fireDragonSpawnManager != null) fireDragonSpawnManager.stop();
         if (databaseManager != null) databaseManager.close();
         getLogger().info("ARKMC disabled.");
     }
@@ -46,5 +53,6 @@ public final class ARKMCPlugin extends JavaPlugin {
     public void reloadARKMC() {
         reloadConfig();
         dragonRegistry = DragonRegistry.fromConfig(getConfig());
+        if (fireDragonSpawnManager != null) fireDragonSpawnManager.start();
     }
 }
