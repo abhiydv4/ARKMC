@@ -39,7 +39,9 @@ public final class ARKMCPlugin extends JavaPlugin {
         }
         PluginCommand command = Objects.requireNonNull(getCommand("arkmc"), "Missing arkmc command in plugin.yml");
         command.setExecutor(new ARKMCCommand(this));
-        getServer().getPluginManager().registerEvents(new FireDragonEggListener(this), this);
+        FireDragonEggListener eggListener = new FireDragonEggListener(this);
+        getServer().getPluginManager().registerEvents(eggListener, this);
+        getServer().getScheduler().runTaskLater(this, eggListener::reconcileLoadedEggBlocks, 1L);
         fireDragonSpawnManager = new FireDragonSpawnManager(this, new FireDragonSpawner(this));
         fireDragonSpawnManager.start();
         getLogger().info("Loaded " + dragonRegistry.size() + " dragon species into the registry.");
