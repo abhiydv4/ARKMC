@@ -1,0 +1,25 @@
+general:
+  language: en
+  debug: false
+dragons:
+  natural-spawning:
+    enabled: true
+    max-active-per-world: 12
+    spawn-attempt-interval-seconds: 60
+  inspection:
+    normal-range-blocks: 30.0
+    spyglass-range-blocks: 256.0
+  taming:
+    knockout-health-percent: 20.0
+    default-torpor-decay-per-second: 0.25
+species:
+  fire: { display-name: "Fire Dragon" }
+  ice: { display-name: "Ice Dragon" }
+  shadow: { display-name: "Shadow Dragon" }
+  poison: { display-name: "Poison Dragon" }
+  lightning: { display-name: "Lightning Dragon" }
+  earth: { display-name: "Earth Dragon" }
+  light: { display-name: "Light Dragon" }
+  ancient: { display-name: "Ancient Dragon" }
+storage:
+  type: sqlite
