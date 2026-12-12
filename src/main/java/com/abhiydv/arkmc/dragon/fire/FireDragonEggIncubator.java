@@ -51,6 +51,7 @@ public final class FireDragonEggIncubator {
                 if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
                 Block eggBlock = world.getBlockAt(x, y, z);
                 if (eggBlock.getType() != Material.DRAGON_EGG) continue;
+                if (egg.incubationProgress() >= 1.0) continue;
                 if (!isWarm(world, eggBlock.getLocation(), heatRadius)) continue;
 
                 if (egg.state() == FireDragonEggState.PLACED
