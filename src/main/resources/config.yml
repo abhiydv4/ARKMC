@@ -43,6 +43,10 @@ species:
       min-nest-distance: 256.0
       day-chance: 0.03428571428571429
       night-chance: 0.08
+    combat:
+      strike-range-blocks: 5.0
+      strike-damage: 6.0
+      strike-cooldown-ticks: 60
     loot:
       enabled: true
       tamed-drops: false
