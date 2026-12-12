@@ -33,7 +33,8 @@ class FireDragonTamingRepositoryTest {
             assertEquals(new FireDragonTamingRepository.Progress(100.0, 0.2), repository.find(dragonId));
             repository.save(dragonId, new FireDragonTamingRepository.Progress(75.0, 0.8));
             assertEquals(new FireDragonTamingRepository.Progress(75.0, 0.8), repository.find(dragonId));
-            assertTrue(repository.delete(dragonId) == false || repository.find(dragonId) == null);
+            repository.delete(dragonId);
+            assertNull(repository.find(dragonId));
         }
     }
 
