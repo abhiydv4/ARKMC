@@ -59,6 +59,10 @@ species:
       strike-range-blocks: 5.0
       strike-damage: 6.0
       strike-cooldown-ticks: 60
+    taming:
+      food-material: COOKED_BEEF
+      food-value-per-item: 1.0
+      required-food: 10.0
     loot:
       enabled: true
       tamed-drops: false
