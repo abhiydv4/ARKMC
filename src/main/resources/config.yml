@@ -13,7 +13,18 @@ dragons:
     knockout-health-percent: 20.0
     default-torpor-decay-per-second: 0.25
 species:
-  fire: { display-name: "Fire Dragon" }
+  fire:
+    display-name: "Fire Dragon"
+    stats:
+      max-health: 180.0
+      armor: 8.0
+      bite-damage: 12.0
+      claw-damage: 16.0
+      tail-damage: 20.0
+      ground-speed: 0.25
+      flight-speed: 0.30
+      stamina: 100.0
+      torpor: 100.0
   ice: { display-name: "Ice Dragon" }
   shadow: { display-name: "Shadow Dragon" }
   poison: { display-name: "Poison Dragon" }
