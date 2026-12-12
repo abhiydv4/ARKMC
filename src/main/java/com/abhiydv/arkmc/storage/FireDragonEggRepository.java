@@ -75,6 +75,22 @@ public final class FireDragonEggRepository {
         }
     }
 
+    /** Finds a live egg occupying an exact block coordinate. */
+    public Optional<FireDragonEgg> findAt(UUID worldId, int blockX, int blockY, int blockZ) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("""
+                SELECT * FROM fire_dragon_eggs
+                WHERE world_uuid=? AND x=? AND y=? AND z=? AND state IN ('PLACED','INCUBATING')
+                """)) {
+            statement.setString(1, worldId.toString());
+            statement.setInt(2, blockX);
+            statement.setInt(3, blockY);
+            statement.setInt(4, blockZ);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next() ? Optional.of(readEgg(result)) : Optional.empty();
+            }
+        }
+    }
+
     public Optional<FireDragonEgg> find(UUID eggId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT * FROM fire_dragon_eggs WHERE egg_id=?")) {
